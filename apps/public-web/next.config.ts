@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
 
+/** URL nội bộ BFF: chỉ đọc ở server lúc build/khởi động, không có tiền tố NEXT_PUBLIC_ nên không vào bundle. */
+const bffInternalUrl = process.env.BFF_INTERNAL_URL?.trim().replace(/\/+$/, '');
+
 const nextConfig: NextConfig = {
   // @car-dealership/ui chỉ có source TSX (không build sẵn): Next phải tự biên dịch.
   transpilePackages: ['@car-dealership/ui'],
@@ -12,6 +15,15 @@ const nextConfig: NextConfig = {
         as: '*.css',
       },
     },
+  },
+  // Trình duyệt gọi `/api/*` cùng origin (form liên hệ...), Next chuyển tiếp sang BFF: không CORS, không lộ URL BFF.
+  async rewrites() {
+    if (!bffInternalUrl) {
+      return [];
+    }
+    return [
+      { source: '/api/:path*', destination: `${bffInternalUrl}/api/:path*` },
+    ];
   },
 };
 
