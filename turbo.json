@@ -15,7 +15,8 @@
     "build": {
       "dependsOn": ["^build", "generate"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.test.{ts,tsx}", "!src/test/**"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": ["BFF_INTERNAL_URL", "FEATURE_LEADS", "NEXT_PUBLIC_SITE_URL"]
     },
     "test": {
       "dependsOn": ["generate"],
@@ -27,7 +28,7 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["BFF_URL"]
+      "env": ["BFF_URL", "BFF_INTERNAL_URL", "FEATURE_LEADS", "NEXT_PUBLIC_SITE_URL"]
     }
   }
 }
