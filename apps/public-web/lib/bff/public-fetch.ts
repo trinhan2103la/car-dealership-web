@@ -1,4 +1,4 @@
-﻿import 'server-only';
+import 'server-only';
 import { bffBaseUrl } from '@/lib/server-env';
 
 /**
@@ -24,5 +24,40 @@ export async function bffGetJson(
     return response.ok ? ((await response.json()) as unknown) : null;
   } catch {
     return null;
+  }
+}
+
+/** Kết quả gọi BFF có phân biệt nguyên nhân, để giao diện chọn đúng hành động (Req 2.19: "Thử lại" hay "Đặt lại bộ lọc"). */
+export type BffResult =
+  | { status: 'ok'; data: unknown }
+  /** BFF trả 400: tham số URL không hợp lệ. Thử lại không giúp ích, phải sửa tham số. */
+  | { status: 'invalid' }
+  | { status: 'not-found' }
+  /** Chưa cấu hình, mạng, timeout, 5xx hoặc body không phải JSON. */
+  | { status: 'error' };
+
+/** Giống {@link bffGetJson} nhưng giữ lại loại lỗi. Timeout mặc định 10 s theo Req 2.19. */
+export async function bffGetResult(
+  path: string,
+  options: { tags: string[]; revalidate?: number; timeoutMs?: number },
+): Promise<BffResult> {
+  const base = bffBaseUrl();
+  if (!base) {
+    return { status: 'error' };
+  }
+  try {
+    const response = await fetch(`${base}${path}`, {
+      next: { revalidate: options.revalidate ?? 60, tags: options.tags },
+      signal: AbortSignal.timeout(options.timeoutMs ?? 10_000),
+    });
+    if (response.ok) {
+      return { status: 'ok', data: (await response.json()) as unknown };
+    }
+    if (response.status === 404) {
+      return { status: 'not-found' };
+    }
+    return { status: response.status === 400 ? 'invalid' : 'error' };
+  } catch {
+    return { status: 'error' };
   }
 }

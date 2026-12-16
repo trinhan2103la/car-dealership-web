@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { Car } from 'lucide-react';
+import { VehicleImage } from '@/components/cars/vehicle-image';
 import { carImage } from '@/lib/car-image';
-import { formatCardPrice } from '@/lib/format';
+import { formatCardPrice } from '@/lib/format-price';
 import type { PublicCar } from '@/lib/public-catalog';
 
 /** Tỉ lệ cố định (16/10) cho khung ảnh nên không có CLS dù ảnh tải chậm hoặc chưa có. */
@@ -19,25 +19,12 @@ export function CarCard({ car, imageBase }: { car: PublicCar; imageBase?: string
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm transition-shadow duration-200 focus-within:ring-[3px] focus-within:ring-ring/50 hover:shadow-md">
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-        {image ? (
-          // Ảnh đã được Core tạo sẵn 3 kích thước webp nên dùng <img> + srcset, không cần trình tối ưu ảnh của Next.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image.src}
-            srcSet={image.srcSet}
-            sizes={IMAGE_SIZES}
-            alt={car.coverAlt ?? `${car.brandName} ${car.name}`}
-            width={960}
-            height={600}
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
-          />
-        ) : (
-          <div className="grid size-full place-items-center text-muted-foreground" role="img" aria-label={`${car.brandName} ${car.name}`}>
-            <Car aria-hidden="true" className="size-12" />
-          </div>
-        )}
+        <VehicleImage
+          image={image}
+          alt={car.coverAlt ?? `${car.brandName} ${car.name}`}
+          sizes={IMAGE_SIZES}
+          className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>

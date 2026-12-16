@@ -33,7 +33,7 @@ describe('CarCard', () => {
   });
 
   it('chưa cấu hình ảnh thì hiện khung giữ chỗ và vẫn có tên xe; chưa có giá thì Liên hệ', () => {
-    render(<CarCard car={{ ...car, minPrice: undefined, maxPrice: undefined }} imageBase={null} />);
+    render(<CarCard car={{ ...car, coverAlt: undefined, minPrice: undefined, maxPrice: undefined }} imageBase={null} />);
     expect(screen.getByRole('img', { name: 'Toyota Vios' })).toBeInTheDocument();
     expect(screen.getByText('Liên hệ')).toBeInTheDocument();
   });
