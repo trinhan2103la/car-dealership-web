@@ -1,0 +1,22 @@
+/* Theme, token màu và Tailwind dùng chung với Admin_Portal (packages/ui, shadcn new-york). */
+@import '@car-dealership/ui/globals.css';
+
+/* Tailwind không tự quét packages/ui (ngoài thư mục app) nên phải khai báo thêm nguồn này. */
+@source "../../../packages/ui/src";
+
+/*
+ * Bản sắc riêng của Public_Website (Admin_Portal giữ màu trung tính).
+ * Primary blue-600 thay vì blue-500 gợi ý: chữ trắng trên nền đạt tương phản 5.2:1 (WCAG AA cho chữ nhỏ).
+ */
+:root {
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.623 0.214 259.815);
+  --background: oklch(0.984 0.003 247.858);
+  --foreground: oklch(0.208 0.042 265.755);
+}
+
+/* Font Be Vietnam Pro nạp bằng next/font (biến `--font-be-vietnam-pro` gắn ở <html>). */
+@theme inline {
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+}
