@@ -16,7 +16,7 @@
       "dependsOn": ["^build", "generate"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.test.{ts,tsx}", "!src/test/**"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "env": ["BFF_INTERNAL_URL", "FEATURE_LEADS", "NEXT_PUBLIC_SITE_URL"]
+      "env": ["BFF_INTERNAL_URL", "FEATURE_LEADS", "NEXT_PUBLIC_SITE_URL", "IMAGE_PUBLIC_BASE_URL", "REVALIDATE_SECRET"]
     },
     "test": {
       "dependsOn": ["generate"],
