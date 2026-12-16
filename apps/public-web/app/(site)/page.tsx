@@ -1,15 +1,41 @@
-import Link from 'next/link';
-import { Button } from '@car-dealership/ui/components/button';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { BrandRow } from '@/components/home/brand-row';
+import { CtaBand } from '@/components/home/cta-band';
+import { FeaturedCars } from '@/components/home/featured-cars';
+import { Hero } from '@/components/home/hero';
+import { SectionSkeleton } from '@/components/home/section-head';
+import { ShowroomPreview } from '@/components/home/showroom-preview';
+import { WhyUs } from '@/components/home/why-us';
 
-/** Trang chủ tạm (task 5.2): chỉ để xem khung header/footer. Trang chủ thật ở task 5.5. */
+export const metadata: Metadata = {
+  title: { absolute: 'Car Dealership | Mẫu xe, giá tham khảo và showroom' },
+  description: 'Danh mục mẫu xe từ nhiều thương hiệu, giá tham khảo minh bạch và hệ thống showroom gần bạn.',
+};
+
+/**
+ * Trang chủ (Req 1). Mỗi khu là một Server Component tự lấy dữ liệu (cache theo tag, dedupe bằng React `cache`),
+ * bọc Suspense để khu nào về trước hiện trước khi BFF còn cold start. Khu không có dữ liệu thì tự ẩn.
+ */
 export default function Home() {
   return (
-    <section className="mx-auto flex max-w-7xl flex-col items-start gap-4 px-4 py-24 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Car Dealership</h1>
-      <p className="max-w-xl text-muted-foreground">Public website đang được xây dựng.</p>
-      <Button asChild size="lg">
-        <Link href="/xe">Xem danh sách xe</Link>
-      </Button>
-    </section>
+    <>
+      <Suspense fallback={<div className="h-[32rem] bg-slate-950" aria-hidden="true" />}>
+        <Hero />
+      </Suspense>
+      <Suspense fallback={null}>
+        <BrandRow />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton className="h-72" />}>
+        <FeaturedCars />
+      </Suspense>
+      <WhyUs />
+      <Suspense fallback={null}>
+        <ShowroomPreview />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CtaBand />
+      </Suspense>
+    </>
   );
 }

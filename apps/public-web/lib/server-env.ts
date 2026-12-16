@@ -1,4 +1,4 @@
-import 'server-only';
+﻿import 'server-only';
 
 /**
  * Biến môi trường chỉ đọc ở server. Không có tiền tố NEXT_PUBLIC_ nên không bao giờ vào bundle trình duyệt;
@@ -9,4 +9,13 @@ import 'server-only';
 export function bffBaseUrl(): string | null {
   const value = process.env.BFF_INTERNAL_URL?.trim();
   return value ? value.replace(/\/+$/, '') : null;
+}
+/**
+ * URL gốc công khai của bucket ảnh xe (không có / cuối), hoặc null nếu chưa cấu hình / không phải https.
+ * Ví dụ Supabase: https://<project>.supabase.co/storage/v1/object/public/vehicle-images.
+ * Ảnh xe nằm ở {IMAGE_PUBLIC_BASE_URL}/{carModelId không gạch}/{coverStorageKey}-{sm|md|lg}.webp.
+ */
+export function imageBaseUrl(): string | null {
+  const value = process.env.IMAGE_PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
+  return value && value.startsWith('https://') ? value : null;
 }
