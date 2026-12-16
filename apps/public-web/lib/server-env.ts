@@ -1,4 +1,4 @@
-﻿import 'server-only';
+import 'server-only';
 
 /**
  * Biến môi trường chỉ đọc ở server. Không có tiền tố NEXT_PUBLIC_ nên không bao giờ vào bundle trình duyệt;
@@ -18,4 +18,10 @@ export function bffBaseUrl(): string | null {
 export function imageBaseUrl(): string | null {
   const value = process.env.IMAGE_PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
   return value && value.startsWith('https://') ? value : null;
+}
+
+/** Secret của POST /api/revalidate (header `x-revalidate-secret`), trùng `REVALIDATE_SECRET` của BFF. Chưa đặt thì null: route từ chối mọi yêu cầu. */
+export function revalidateSecret(): string | null {
+  const value = process.env.REVALIDATE_SECRET?.trim();
+  return value ? value : null;
 }

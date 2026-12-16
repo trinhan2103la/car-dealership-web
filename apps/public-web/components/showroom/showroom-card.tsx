@@ -1,5 +1,6 @@
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { Button } from '@car-dealership/ui/components/button';
+import { LeadCta } from '@/components/leads/lead-cta';
 import { formatPhoneDisplay, telHref } from '@/lib/phone';
 import type { PublicShowroom } from '@/lib/public-showrooms';
 import { DAYS, directionsUrl, formatHours, isOpenNow, vietnamNow } from '@/lib/showroom-view';
@@ -82,6 +83,10 @@ export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now:
           </table>
         </details>
       ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        <LeadCta label="Liên hệ showroom" size="sm" />
+      </div>
 
       {directions ? (
         <div>

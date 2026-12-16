@@ -22,7 +22,10 @@ function firstParam(value: string | string[] | undefined): string | undefined {
 /** Req 4: Showroom Active (BFF đã lọc), lọc tỉnh/thành trên URL. Nút Lead (Req 4.7) chờ P6 nên chưa hiển thị. */
 export default async function ShowroomPage({ searchParams }: PageProps<'/showroom'>) {
   const province = firstParam((await searchParams).province);
-  const all = await getPublicShowrooms();
+  // Req 4.1: sắp theo tỉnh/thành rồi theo tên A→Z (BFF chỉ sắp theo tên).
+  const all = [...(await getPublicShowrooms())].sort(
+    (a, b) => (a.province ?? '').localeCompare(b.province ?? '', 'vi') || a.name.localeCompare(b.name, 'vi'),
+  );
   const provinces = provincesOf(all);
   const rows = filterByProvince(all, province);
   const now = new Date();
