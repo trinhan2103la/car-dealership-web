@@ -11,6 +11,12 @@ describe('carImage', () => {
     expect(img?.srcSet).toContain('abc123-lg.webp 1600w');
   });
 
+  it("maxSize 'md' (thẻ xe): srcset chỉ có sm và md, không có lg", () => {
+    const img = carImage(base, id, 'abc123', { maxSize: 'md' });
+    expect(img?.srcSet).toBe(
+      `${base}/3a24dae872be4e9d4c25889a08a320c7/abc123-sm.webp 480w, ${base}/3a24dae872be4e9d4c25889a08a320c7/abc123-md.webp 960w`,
+    );
+  });
   it('thiếu cấu hình, thiếu khóa hoặc khóa có ký tự lạ thì không có ảnh', () => {
     expect(carImage(null, id, 'abc')).toBeUndefined();
     expect(carImage(base, id, undefined)).toBeUndefined();

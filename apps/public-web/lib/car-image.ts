@@ -10,7 +10,16 @@ export interface CarImage {
 /** Khóa do Core sinh là UUID không gạch; chặn mọi ký tự lạ trước khi đưa vào URL. */
 const SAFE_KEY = /^[A-Za-z0-9]+$/;
 
-export function carImage(imageBase: string | null | undefined, carId: string, key: string | undefined): CarImage | undefined {
+/**
+ * `maxSize: 'md'` bỏ bản lg khỏi srcset: dùng cho chỗ ảnh không bao giờ rộng quá ~700 px CSS (thẻ xe). Nếu để lg, điện
+ * thoại DPR 3 với `sizes=100vw` sẽ chọn bản 1600 px (~250 KB) thay vì 960 px (~100 KB), tốn egress của bucket ảnh.
+ */
+export function carImage(
+  imageBase: string | null | undefined,
+  carId: string,
+  key: string | undefined,
+  { maxSize = 'lg' }: { maxSize?: 'md' | 'lg' } = {},
+): CarImage | undefined {
   if (!imageBase || !key || !SAFE_KEY.test(key)) {
     return undefined;
   }
@@ -19,5 +28,6 @@ export function carImage(imageBase: string | null | undefined, carId: string, ke
     return undefined;
   }
   const url = (size: 'sm' | 'md' | 'lg') => `${imageBase}/${folder}/${key}-${size}.webp`;
-  return { src: url('md'), srcSet: `${url('sm')} 480w, ${url('md')} 960w, ${url('lg')} 1600w` };
+  const srcSet = [`${url('sm')} 480w`, `${url('md')} 960w`, ...(maxSize === 'lg' ? [`${url('lg')} 1600w`] : [])].join(', ');
+  return { src: url('md'), srcSet };
 }

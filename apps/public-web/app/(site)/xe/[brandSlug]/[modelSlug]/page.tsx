@@ -21,6 +21,15 @@ import { absoluteUrl } from '@/lib/site-url';
 
 type Props = PageProps<'/xe/[brandSlug]/[modelSlug]'>;
 
+/**
+ * ISR theo yêu cầu: không dựng sẵn trang nào lúc build (tránh build phụ thuộc BFF đang ngủ), lượt xem đầu tiên của mỗi
+ * xe render rồi được cache như trang tĩnh; làm mới theo `revalidate` 60 s của các lượt gọi BFF và theo tag `catalog`.
+ * Không trả `[]` thì Next coi route là động và render lại ở mọi lượt xem.
+ */
+export async function generateStaticParams(): Promise<{ brandSlug: string; modelSlug: string }[]> {
+  return [];
+}
+
 /** Gói JSON-LD an toàn trong thẻ script: `<` được escape để không thoát khỏi thẻ. */
 const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
@@ -66,7 +75,8 @@ export default async function CarDetailPage({ params }: Props) {
     throw new Error('Không tải được thông tin xe');
   }
   if (result.kind === 'redirect') {
-    // `proxy.ts` đã trả 301 một bước; đây chỉ là dự phòng khi Slug đổi giữa hai lần gọi.
+    // Slug cũ → 308 một bước sang Slug hiện tại (Req 3.9; 308 thay 301 để trang được cache tĩnh, Google xử lý như 301).
+    // Trang ISR không đọc query string nên đích redirect không mang theo query.
     permanentRedirect(result.path);
   }
 
