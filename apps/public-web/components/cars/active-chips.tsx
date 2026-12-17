@@ -1,5 +1,7 @@
-import Link from 'next/link';
+'use client';
+
 import { X } from 'lucide-react';
+import { UrlLink } from '@/components/navigation/url-link';
 import { carListHref, withChange, type FilterState } from '@/lib/filters-url';
 import { formatVnd } from '@/lib/format-price';
 
@@ -9,7 +11,7 @@ interface Chip {
   next: FilterState;
 }
 
-/** Mỗi tiêu chí đang bật là một chip; bấm chip là link tới URL đã bỏ tiêu chí đó (về trang 1). */
+/** Mỗi tiêu chí đang bật là một chip; bấm chip là link tới URL đã bỏ tiêu chí đó (về trang 1), đổi URL tại chỗ. */
 export function buildChips(state: FilterState, brandNames: Record<string, string>): Chip[] {
   const chips: Chip[] = [];
   if (state.q !== '') chips.push({ key: 'q', label: `“${state.q}”`, next: withChange(state, { q: '' }) });
@@ -39,20 +41,20 @@ export function ActiveChips({ state, brandNames }: { state: FilterState; brandNa
     <ul className="flex flex-wrap items-center gap-2" aria-label="Bộ lọc đang áp dụng">
       {chips.map((chip) => (
         <li key={chip.key}>
-          <Link
+          <UrlLink mode="replace"
             href={carListHref(chip.next)}
             className="inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 text-sm text-secondary-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {chip.label}
             <X aria-hidden="true" className="size-3.5" />
             <span className="sr-only">Bỏ lọc {chip.label}</span>
-          </Link>
+          </UrlLink>
         </li>
       ))}
       <li>
-        <Link href="/xe" className="inline-flex min-h-8 items-center rounded-sm px-2 text-sm font-medium text-primary hover:underline">
+        <UrlLink mode="replace" href="/xe" className="inline-flex min-h-8 items-center rounded-sm px-2 text-sm font-medium text-primary hover:underline">
           Xóa tất cả
-        </Link>
+        </UrlLink>
       </li>
     </ul>
   );

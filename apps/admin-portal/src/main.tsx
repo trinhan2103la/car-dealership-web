@@ -1,12 +1,13 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { installVisibilityRefresh, onLoggedOut } from './lib/auth-client';
+import { makeQueryClient } from './lib/query-client';
 import { routeTree } from './routeTree.gen';
 
-const queryClient = new QueryClient();
+const queryClient = makeQueryClient();
 
 const router = createRouter({
   routeTree,

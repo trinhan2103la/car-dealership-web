@@ -1,8 +1,6 @@
 'use client';
 
-import { useRef, useTransition } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@car-dealership/ui/components/button';
 import {
@@ -15,6 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@car-dealership/ui/components/sheet';
+import { UrlLink, navigateUrl } from '@/components/navigation/url-link';
 import {
   SORT_KEYS,
   SORT_LABELS,
@@ -30,21 +29,20 @@ import { formatVnd, parseVnd } from '@/lib/format-price';
 const BODY_TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Bán tải'];
 const FUELS = ['Xăng', 'Dầu', 'Hybrid', 'Điện'];
 const TRANSMISSIONS = ['Số sàn', 'Số tự động', 'Số tự động vô cấp', 'Ly hợp kép'];
-const SEATS = [2, 4, 5, 7, 9];
+const SEATS = [2, 4, 5, 7, 8, 9];
 
 export interface BrandOption {
   slug: string;
   name: string;
 }
 
-/** Mọi thay đổi bộ lọc đi qua đây: tính URL mới bằng `withChange` (về trang 1) rồi `router.replace`, không giữ state riêng. */
+/**
+ * Mọi thay đổi bộ lọc đi qua đây: tính URL mới bằng `withChange` (về trang 1) rồi `history.replaceState`. Next đồng bộ
+ * `useSearchParams` mà không render lại trang ở server; danh sách tự lấy lại ở client (TanStack Query). Không giữ state riêng.
+ */
 function useApply(state: FilterState) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const apply = (patch: Partial<FilterState>) => {
-    startTransition(() => router.replace(carListHref(withChange(state, patch)), { scroll: false }));
-  };
-  return { apply, pending };
+  const apply = (patch: Partial<FilterState>) => navigateUrl(carListHref(withChange(state, patch)), 'replace');
+  return { apply };
 }
 
 function toggle<T>(list: readonly T[], value: T): T[] {
@@ -92,7 +90,7 @@ function CheckGroup({
 
 /** Bảng bộ lọc: dùng ở cột trái (desktop) và trong Sheet (mobile). */
 export function FilterPanel({ brands, state, idPrefix }: { brands: readonly BrandOption[]; state: FilterState; idPrefix: string }) {
-  const { apply, pending } = useApply(state);
+  const { apply } = useApply(state);
   const commitPrice = (key: 'priceMin' | 'priceMax', raw: string) => {
     const value = parseVnd(raw);
     if (value !== state[key]) {
@@ -121,7 +119,7 @@ export function FilterPanel({ brands, state, idPrefix }: { brands: readonly Bran
   );
 
   return (
-    <div className="grid gap-5" aria-busy={pending}>
+    <div className="grid gap-5">
       {brands.length > 0 ? (
         <CheckGroup
           legend="Thương hiệu"
@@ -186,10 +184,21 @@ export function FilterPanel({ brands, state, idPrefix }: { brands: readonly Bran
   );
 }
 
-/** Ô tìm kiếm: gõ xong 300 ms mới cập nhật URL để không gọi BFF theo từng phím (Req 2.8). */
+/**
+ * Ô tìm kiếm: gõ xong 300 ms mới cập nhật URL để không gọi BFF theo từng phím (Req 2.8). Ô nhập có state riêng để
+ * không bị dựng lại (mất focus) khi chính nó đổi URL; chỉ đồng bộ theo URL khi từ khóa đổi từ nơi khác (bỏ chip, xóa lọc).
+ */
 export function SearchBox({ state }: { state: FilterState }) {
   const { apply } = useApply(state);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [value, setValue] = useState(state.q);
+  const [syncedQ, setSyncedQ] = useState(state.q);
+  if (state.q !== syncedQ) {
+    setSyncedQ(state.q);
+    if (state.q !== value.trim()) {
+      setValue(state.q);
+    }
+  }
   return (
     <div className="relative min-w-0 flex-1">
       <label htmlFor="car-q" className="sr-only">
@@ -197,18 +206,17 @@ export function SearchBox({ state }: { state: FilterState }) {
       </label>
       <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <input
-        // Dựng lại khi URL đổi từ nơi khác (xóa bộ lọc) để ô nhập luôn khớp URL.
-        key={state.q}
         id="car-q"
         type="search"
         maxLength={100}
-        defaultValue={state.q}
+        value={value}
         placeholder="Tìm theo hãng, mẫu xe, phiên bản…"
         onChange={(e) => {
-          const value = e.currentTarget.value.trim();
+          const next = e.currentTarget.value;
+          setValue(next);
           clearTimeout(timer.current);
           timer.current = setTimeout(() => {
-            if (value !== state.q) apply({ q: value });
+            if (next.trim() !== state.q) apply({ q: next.trim() });
           }, 300);
         }}
         className={`${input} h-11 pl-9`}
@@ -272,7 +280,9 @@ export function MobileFilters({
         </div>
         <SheetFooter className="flex-row gap-2 border-t px-4 py-3">
           <Button asChild variant="outline" className="flex-1">
-            <Link href="/xe">Xóa bộ lọc</Link>
+            <UrlLink href="/xe" mode="replace">
+              Xóa bộ lọc
+            </UrlLink>
           </Button>
           <SheetClose asChild>
             <Button className="flex-1">{totalItems === undefined ? 'Xem kết quả' : `Xem ${totalItems} kết quả`}</Button>

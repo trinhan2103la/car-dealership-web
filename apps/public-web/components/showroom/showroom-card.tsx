@@ -3,15 +3,17 @@ import { Button } from '@car-dealership/ui/components/button';
 import { LeadCta } from '@/components/leads/lead-cta';
 import { formatPhoneDisplay, telHref } from '@/lib/phone';
 import type { PublicShowroom } from '@/lib/public-showrooms';
-import { DAYS, directionsUrl, formatHours, isOpenNow, vietnamNow } from '@/lib/showroom-view';
+import { directionsUrl } from '@/lib/showroom-view';
+import { HoursTable, OpenBadge } from './open-status';
 
 const link =
   'rounded-sm underline-offset-4 hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
-/** `now` truyền từ trang để test cố định được giờ. */
-export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now: Date }) {
-  const open = isOpenNow(showroom.openingHours, now);
-  const today = vietnamNow(now).day;
+/**
+ * Server Component (giữ `LeadCta` đọc cờ build ở server). Phần phụ thuộc giờ (`OpenBadge`, `HoursTable`) là client:
+ * tính theo giờ trình duyệt sau khi hydrate. `now` chỉ dùng trong test để cố định giờ.
+ */
+export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now?: Date }) {
   const directions = directionsUrl(showroom);
 
   return (
@@ -21,17 +23,7 @@ export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now:
           <h2 className="text-lg font-semibold tracking-tight">{showroom.name}</h2>
           {showroom.province ? <p className="mt-0.5 text-sm text-muted-foreground">{showroom.province}</p> : null}
         </div>
-        {open === undefined ? null : (
-          <span
-            className={
-              open
-                ? 'shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800'
-                : 'shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700'
-            }
-          >
-            {open ? 'Đang mở cửa' : 'Đã đóng cửa'}
-          </span>
-        )}
+        <OpenBadge hours={showroom.openingHours} now={now} />
       </header>
 
       <ul className="space-y-2 text-sm">
@@ -62,25 +54,7 @@ export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now:
           <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-semibold text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             Giờ mở cửa 7 ngày
           </summary>
-          <table className="mt-2 w-full text-sm">
-            <caption className="sr-only">Giờ mở cửa theo múi giờ Việt Nam (UTC+7)</caption>
-            <tbody>
-              {DAYS.map(({ key, label }) => {
-                const entry = showroom.openingHours.find((h) => h.day === key);
-                const text = formatHours(entry);
-                return (
-                  <tr key={key} className={key === today ? 'bg-primary/5 font-medium' : undefined}>
-                    <th scope="row" className="py-1.5 pr-4 pl-2 text-left font-normal">
-                      {label}
-                    </th>
-                    <td className={`py-1.5 pr-2 tabular-nums ${text === 'Đóng cửa' ? 'text-muted-foreground' : ''}`}>
-                      {text}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <HoursTable hours={showroom.openingHours} now={now} />
         </details>
       ) : null}
 

@@ -12,7 +12,8 @@ const IMAGE_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw';
  * `imageBase` truyền từ Server Component cha (xem `imageBaseUrl()`); thiếu thì hiện ảnh giữ chỗ.
  */
 export function CarCard({ car, imageBase }: { car: PublicCar; imageBase?: string | null }) {
-  const image = carImage(imageBase, car.id, car.coverStorageKey);
+  // Thẻ xe rộng tối đa ~700 px CSS: bản md (960 px) đủ nét cả trên màn DPR 2–3, không cần lg.
+  const image = carImage(imageBase, car.id, car.coverStorageKey, { maxSize: 'md' });
   const tags = [car.bodyTypes[0], car.fuels[0], car.transmissions[0]].filter((t): t is string => Boolean(t));
   const price = formatCardPrice(car.minPrice, car.maxPrice);
 
