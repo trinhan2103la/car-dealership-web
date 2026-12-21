@@ -1,4 +1,5 @@
-import { Outlet, createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { AuthedLayout } from '@/features/auth/AuthedLayout';
 import { ApiError } from '@/lib/api';
 import { meQueryOptions } from '@/lib/auth';
 import { ensureAccessToken } from '@/lib/auth-client';
@@ -21,5 +22,5 @@ export const Route = createFileRoute('/_authed')({
       throw error;
     }
   },
-  component: () => <Outlet />,
+  component: AuthedLayout,
 });

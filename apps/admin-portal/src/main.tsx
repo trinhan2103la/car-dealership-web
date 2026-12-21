@@ -1,31 +1,28 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from '@tanstack/react-router';
 import './index.css';
+import { AppProviders } from './app/providers';
+import { createAppRouter } from './app/router';
+import { createUnauthorizedHandler } from './app/session';
 import { installVisibilityRefresh, onLoggedOut } from './lib/auth-client';
 import { makeQueryClient } from './lib/query-client';
-import { routeTree } from './routeTree.gen';
 
-const queryClient = makeQueryClient();
-
-const router = createRouter({
-  routeTree,
-  context: { queryClient },
-  defaultPreload: 'intent',
-  // Router tự gọi loader; để Query lo cache, tránh hai tầng cache chồng nhau.
-  defaultPreloadStaleTime: 0,
-  scrollRestoration: true,
-});
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router;
-  }
-}
+let handleUnauthorized = () => {};
+const queryClient = makeQueryClient(() => handleUnauthorized());
+const router = createAppRouter(queryClient);
+handleUnauthorized = createUnauthorizedHandler(
+  queryClient,
+  () => ({
+    pathname: router.state.location.pathname,
+    href: router.state.location.href,
+  }),
+  (url) => void router.history.replace(url),
+);
 
 // Quay lại tab / mở khóa màn hình → refresh access token nếu sắp hết hạn.
 installVisibilityRefresh();
+
 // Đăng xuất ở tab khác → tab này xóa dữ liệu và về trang đăng nhập.
 onLoggedOut(() => {
   queryClient.clear();
@@ -34,8 +31,8 @@ onLoggedOut(() => {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <AppProviders queryClient={queryClient}>
       <RouterProvider router={router} />
-    </QueryClientProvider>
+    </AppProviders>
   </StrictMode>,
 );

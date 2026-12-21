@@ -36,7 +36,13 @@ function describe(error: unknown): {
   return { message: problem.title, fields };
 }
 
-export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
+export function LoginPage({
+  onSuccess,
+  expired,
+}: {
+  onSuccess: () => void;
+  expired?: boolean;
+}) {
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -72,6 +78,11 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
         </CardHeader>
         <CardContent>
           <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+            {expired && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Phiên đã hết hạn, vui lòng đăng nhập lại.
+              </p>
+            )}
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
               <Input

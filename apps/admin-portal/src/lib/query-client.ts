@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './api-error';
 
 /** 408 (timeout) và 429 (quá tải, có Retry-After) là lỗi tạm thời; 4xx khác gọi lại vẫn ra cùng kết quả. */
@@ -32,8 +32,13 @@ export function retryDelay(attempt: number, error: unknown): number {
  * liệu quản trị vẫn mới (quay lại tab thì làm mới). Mutation không bao giờ tự thử lại (không chắc idempotent).
  * Query riêng vẫn ghi đè được (ví dụ `meQueryOptions` không thử lại 401).
  */
-export function makeQueryClient(): QueryClient {
+export function makeQueryClient(onUnauthorized?: () => void): QueryClient {
+  const handle = (error: unknown) => {
+    if (error instanceof ApiError && error.status === 401) onUnauthorized?.();
+  };
   return new QueryClient({
+    queryCache: new QueryCache({ onError: handle }),
+    mutationCache: new MutationCache({ onError: handle }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,

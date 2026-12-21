@@ -1,0 +1,243 @@
+import { Button } from '@car-dealership/ui/components/button';
+import { Input } from '@car-dealership/ui/components/input';
+import { Label } from '@car-dealership/ui/components/label';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@car-dealership/ui/components/table';
+import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  type ColumnDef,
+} from '@tanstack/react-table';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { NativeSelect } from '@/components/ui/native-select';
+import { errorMessage } from '@/lib/api/problem';
+import { FilterBar } from './filters';
+import {
+  DEFAULT_PAGE_SIZES,
+  MAX_QUERY_LENGTH,
+  type TableAction,
+  type TableConfig,
+  type TableState,
+} from './tableState';
+
+export interface DataTableProps<T> {
+  /** Tên bảng cho trình đọc màn hình. */
+  caption: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  columns: ColumnDef<T, any>[];
+  data: readonly T[];
+  /** Tổng số bản ghi theo bộ lọc hiện tại (không chỉ trang này). */
+  total: number;
+  state: TableState;
+  dispatch: (action: TableAction) => void;
+  config?: TableConfig;
+  isLoading?: boolean;
+  error?: unknown;
+  onRetry?: () => void;
+  searchLabel?: string;
+  /** Ẩn ô tìm kiếm khi màn hình không hỗ trợ `q`. */
+  hideSearch?: boolean;
+  emptyMessage?: string;
+  getRowId?: (row: T) => string;
+  toolbar?: ReactNode;
+}
+
+const SEARCH_DEBOUNCE_MS = 300;
+
+/**
+ * Bảng dùng chung: phân trang, tìm kiếm, sắp xếp và lọc ở SERVER (TanStack Table chế độ manual). Mọi trạng thái nằm
+ * ở `state` (thường là URL, xem `useTableState`); component chỉ phát `dispatch`.
+ */
+export function DataTable<T>({
+  caption,
+  columns,
+  data,
+  total,
+  state,
+  dispatch,
+  config = {},
+  isLoading,
+  error,
+  onRetry,
+  searchLabel = 'Tìm kiếm',
+  hideSearch,
+  emptyMessage = 'Không có dữ liệu.',
+  getRowId,
+  toolbar,
+}: DataTableProps<T>) {
+  const table = useReactTable({
+    data: data as T[],
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    getRowId,
+  });
+
+  const [text, setText] = useState(state.q);
+  useEffect(() => setText(state.q), [state.q]);
+  useEffect(() => {
+    if (text.trim() === state.q) return;
+    const t = setTimeout(() => dispatch({ type: 'q', q: text }), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [text, state.q, dispatch]);
+
+  const pageCount = Math.max(1, Math.ceil(total / state.pageSize));
+  const sizes = config.pageSizeOptions ?? DEFAULT_PAGE_SIZES;
+  const from = total === 0 ? 0 : (state.page - 1) * state.pageSize + 1;
+  const to = Math.min(total, state.page * state.pageSize);
+
+  const toggleSort = (id: string) => {
+    const cur = state.sort;
+    if (!cur || cur.id !== id) dispatch({ type: 'sort', sort: { id, desc: false } });
+    else if (!cur.desc) dispatch({ type: 'sort', sort: { id, desc: true } });
+    else dispatch({ type: 'sort', sort: undefined });
+  };
+
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-end gap-3">
+        {!hideSearch && (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="table-search">{searchLabel}</Label>
+            <Input
+              id="table-search"
+              type="search"
+              maxLength={MAX_QUERY_LENGTH}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="w-64"
+            />
+          </div>
+        )}
+        {config.filters && (
+          <FilterBar filters={config.filters} state={state} dispatch={dispatch} />
+        )}
+        {toolbar && <div className="ml-auto flex items-end gap-2">{toolbar}</div>}
+      </div>
+
+      {error ? (
+        <div role="alert" className="flex items-center gap-3 rounded-md border border-destructive/50 p-3 text-sm text-destructive">
+          <span>{errorMessage(error)}</span>
+          {onRetry && (
+            <Button size="sm" variant="outline" onClick={onRetry}>
+              Thử lại
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="min-w-0 overflow-x-auto rounded-md border" aria-busy={isLoading || undefined}>
+          <Table>
+            <caption className="sr-only">{caption}</caption>
+            <TableHeader>
+              {table.getHeaderGroups().map((hg) => (
+                <TableRow key={hg.id}>
+                  {hg.headers.map((h) => {
+                    const sortable =
+                      h.column.columnDef.enableSorting !== false &&
+                      (!config.sortable || config.sortable.includes(h.column.id));
+                    const active = state.sort?.id === h.column.id ? state.sort : undefined;
+                    return (
+                      <TableHead
+                        key={h.id}
+                        aria-sort={active ? (active.desc ? 'descending' : 'ascending') : undefined}
+                      >
+                        {h.isPlaceholder ? null : sortable ? (
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 font-medium"
+                            onClick={() => toggleSort(h.column.id)}
+                          >
+                            {flexRender(h.column.columnDef.header, h.getContext())}
+                            {active ? (
+                              active.desc ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUp className="size-3.5" aria-hidden />
+                            ) : (
+                              <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />
+                            )}
+                          </button>
+                        ) : (
+                          flexRender(h.column.columnDef.header, h.getContext())
+                        )}
+                      </TableHead>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                    Đang tải…
+                  </TableCell>
+                </TableRow>
+              ) : table.getRowModel().rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                    {emptyMessage}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span aria-live="polite">
+          {from}–{to} / {total}
+        </span>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="table-page-size">Số dòng</Label>
+          <NativeSelect
+            id="table-page-size"
+            value={state.pageSize}
+            onChange={(e) => dispatch({ type: 'pageSize', pageSize: Number(e.target.value) })}
+          >
+            {sizes.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </NativeSelect>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={state.page <= 1}
+            onClick={() => dispatch({ type: 'page', page: state.page - 1 })}
+          >
+            Trước
+          </Button>
+          <span>
+            Trang {state.page} / {pageCount}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={state.page >= pageCount}
+            onClick={() => dispatch({ type: 'page', page: state.page + 1 })}
+          >
+            Sau
+          </Button>
+        </div>
+      </nav>
+    </div>
+  );
+}
