@@ -1,3 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 @import "@car-dealership/ui/globals.css";
 /* Tailwind không tự quét packages/ui (ngoài thư mục app) nên phải khai báo thêm nguồn này. */
 @source "../../../packages/ui/src";
+
+/*
+ * Giao diện Admin_Portal theo bản thiết kế `car-dealership-design` (primary blue-600, nền slate, sidebar navy).
+ * Chỉ ghi đè token ở ĐÂY (không sửa packages/ui) để Public_Website giữ nguyên bảng màu của nó.
+ */
+:root {
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --background: #f4f6fa;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --secondary: #f1f5f9;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #2563eb;
+  --destructive: #b91c1c;
+  --navy: #0b1220;
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@theme inline {
+  --font-sans: var(--font-sans);
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}

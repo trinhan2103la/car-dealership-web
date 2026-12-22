@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@car-dealership/ui/components/table';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Minus } from 'lucide-react';
@@ -17,8 +18,7 @@ export function RoleMatrixPage() {
   const matrix = query.data;
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Ma trận quyền</h1>
-      <p className="text-sm text-muted-foreground">Chỉ để xem. "Trong showroom được gán" nghĩa là chỉ áp dụng cho dữ liệu của các showroom trong phạm vi của người dùng.</p>
+      <PageHeader title="Ma trận quyền" description={<>Chỉ để xem. "Trong showroom được gán" nghĩa là chỉ áp dụng cho dữ liệu của các showroom trong phạm vi của người dùng.</>} />
       <div className="min-w-0 overflow-x-auto rounded-md border">
         <Table>
           <caption className="sr-only">Ma trận Role và Permission</caption>

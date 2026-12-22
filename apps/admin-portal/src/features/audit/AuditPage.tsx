@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@car-dealership/ui/components/button';
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
@@ -71,7 +72,7 @@ export function AuditPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Nhật ký thao tác</h1>
+      <PageHeader title="Nhật ký thao tác" description="Lịch sử thay đổi dữ liệu, chỉ đọc. Giờ hiển thị theo GMT+7." />
       <DataTable
         caption="Nhật ký thao tác (chỉ đọc)" columns={columns} data={list.data?.items ?? []} total={list.data?.totalCount ?? 0}
         state={state} dispatch={dispatch} config={AUDIT_TABLE} hideSearch isLoading={list.isPending} error={list.error}

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@car-dealership/ui/components/button';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -83,10 +84,13 @@ export function BrandsPage() {
   const deactivating = toggling?.status === 'Active';
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Hãng xe</h1>
-        <Button onClick={() => setEditing('new')}>Thêm hãng xe</Button>
-      </div>
+      <PageHeader
+        title="Hãng xe"
+        description="Quản lý thương hiệu xe hiển thị trên website."
+        actions={
+          <Button onClick={() => setEditing('new')}>Thêm hãng xe</Button>
+        }
+      />
       <DataTable
         caption="Danh sách hãng xe"
         columns={columns}

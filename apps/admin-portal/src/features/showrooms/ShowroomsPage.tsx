@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@car-dealership/ui/components/button';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -63,10 +64,13 @@ export function ShowroomsPage() {
   const deactivating = toggling?.status === 'Active';
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Showroom</h1>
-        <Button onClick={() => setEditing('new')}>Thêm showroom</Button>
-      </div>
+      <PageHeader
+        title="Showroom"
+        description="Địa chỉ, giờ mở cửa và trạng thái của từng showroom."
+        actions={
+          <Button onClick={() => setEditing('new')}>Thêm showroom</Button>
+        }
+      />
       <DataTable
         caption="Danh sách showroom" columns={columns} data={list.data?.items ?? []} total={list.data?.totalCount ?? 0}
         state={state} dispatch={dispatch} config={config} isLoading={list.isPending} error={list.error}

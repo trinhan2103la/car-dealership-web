@@ -15,7 +15,7 @@ import {
   useReactTable,
   type ColumnDef,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { errorMessage } from '@/lib/api/problem';
@@ -104,29 +104,30 @@ export function DataTable<T>({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-3">
+    <section className="min-w-0 overflow-hidden rounded-[14px] border bg-card shadow-sm">
+      <div className="flex flex-wrap items-center gap-2.5 border-b p-3.5">
         {!hideSearch && (
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="table-search">{searchLabel}</Label>
+          <div className="relative min-w-56 flex-1">
+            <Label htmlFor="table-search" className="sr-only">{searchLabel}</Label>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden />
             <Input
               id="table-search"
               type="search"
               maxLength={MAX_QUERY_LENGTH}
+              placeholder={searchLabel}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="w-64"
+              className="h-[38px] rounded-lg pl-9"
             />
           </div>
         )}
         {config.filters && (
           <FilterBar filters={config.filters} state={state} dispatch={dispatch} />
         )}
-        {toolbar && <div className="ml-auto flex items-end gap-2">{toolbar}</div>}
+        {toolbar && <div className="ml-auto flex items-center gap-2">{toolbar}</div>}
       </div>
-
       {error ? (
-        <div role="alert" className="flex items-center gap-3 rounded-md border border-destructive/50 p-3 text-sm text-destructive">
+        <div role="alert" className="m-3.5 flex items-center gap-3 rounded-lg border border-destructive/50 p-3 text-sm text-destructive">
           <span>{errorMessage(error)}</span>
           {onRetry && (
             <Button size="sm" variant="outline" onClick={onRetry}>
@@ -135,12 +136,12 @@ export function DataTable<T>({
           )}
         </div>
       ) : (
-        <div className="min-w-0 overflow-x-auto rounded-md border" aria-busy={isLoading || undefined}>
-          <Table>
+        <div className="min-w-0 overflow-x-auto" aria-busy={isLoading || undefined}>
+          <Table className="text-sm">
             <caption className="sr-only">{caption}</caption>
             <TableHeader>
               {table.getHeaderGroups().map((hg) => (
-                <TableRow key={hg.id}>
+                <TableRow key={hg.id} className="hover:bg-transparent">
                   {hg.headers.map((h) => {
                     const sortable =
                       h.column.columnDef.enableSorting !== false &&
@@ -150,11 +151,12 @@ export function DataTable<T>({
                       <TableHead
                         key={h.id}
                         aria-sort={active ? (active.desc ? 'descending' : 'ascending') : undefined}
+                        className="h-10 whitespace-nowrap bg-muted px-3.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                       >
                         {h.isPlaceholder ? null : sortable ? (
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 font-medium"
+                            className="inline-flex items-center gap-1 font-semibold uppercase hover:text-foreground"
                             onClick={() => toggleSort(h.column.id)}
                           >
                             {flexRender(h.column.columnDef.header, h.getContext())}
@@ -188,9 +190,9 @@ export function DataTable<T>({
                 </TableRow>
               ) : (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id}>
+                  <TableRow key={row.id} className="hover:bg-slate-50">
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                      <TableCell key={cell.id} className="px-3.5 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                     ))}
                   </TableRow>
                 ))
@@ -199,15 +201,15 @@ export function DataTable<T>({
           </Table>
         </div>
       )}
-
-      <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-[13px] text-muted-foreground">
         <span aria-live="polite">
-          {from}–{to} / {total}
+          Hiển thị <span>{from}–{to} / {total}</span>
         </span>
-        <div className="flex items-center gap-2">
-          <Label htmlFor="table-page-size">Số dòng</Label>
+        <div className="flex items-center gap-3">
+          <Label htmlFor="table-page-size" className="font-normal">Số dòng</Label>
           <NativeSelect
             id="table-page-size"
+            className="h-8"
             value={state.pageSize}
             onChange={(e) => dispatch({ type: 'pageSize', pageSize: Number(e.target.value) })}
           >
@@ -219,25 +221,29 @@ export function DataTable<T>({
           </NativeSelect>
           <Button
             variant="outline"
-            size="sm"
+            size="icon"
+            className="size-8"
+            aria-label="Trước"
             disabled={state.page <= 1}
             onClick={() => dispatch({ type: 'page', page: state.page - 1 })}
           >
-            Trước
+            <ChevronLeft className="size-4" aria-hidden />
           </Button>
-          <span>
+          <span className="text-foreground">
             Trang {state.page} / {pageCount}
           </span>
           <Button
             variant="outline"
-            size="sm"
+            size="icon"
+            className="size-8"
+            aria-label="Sau"
             disabled={state.page >= pageCount}
             onClick={() => dispatch({ type: 'page', page: state.page + 1 })}
           >
-            Sau
+            <ChevronRight className="size-4" aria-hidden />
           </Button>
         </div>
       </nav>
-    </div>
+    </section>
   );
 }

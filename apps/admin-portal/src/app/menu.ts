@@ -1,3 +1,8 @@
+import {
+  CalendarClock, Car, Inbox, LayoutDashboard, ScrollText, Settings, ShieldCheck, Store, Tag, Users,
+  type LucideIcon,
+} from 'lucide-react';
+
 /**
  * Menu và bảng `route → permission` của Admin_Portal. Server vẫn là nơi quyết định cuối; menu và `RequirePermission`
  * chỉ để người dùng không thấy/không mở được màn hình mình không có quyền.
@@ -7,21 +12,24 @@
 export interface MenuItem {
   to: string;
   label: string;
+  icon: LucideIcon;
+  /** Nhóm hiển thị trong sidebar và breadcrumb. */
+  group?: string;
   permissions?: readonly string[];
   ready: boolean;
 }
 
 export const menu: readonly MenuItem[] = [
-  { to: '/', label: 'Trang chủ', ready: true },
-  { to: '/brands', label: 'Hãng xe', permissions: ['Catalog.Edit'], ready: true },
-  { to: '/models', label: 'Mẫu xe', permissions: ['Catalog.Edit'], ready: true },
-  { to: '/showrooms', label: 'Showroom', permissions: ['Showrooms.Manage'], ready: true },
-  { to: '/leads', label: 'Khách hàng quan tâm', permissions: ['Leads.View', 'Leads.Manage'], ready: false },
-  { to: '/test-drives', label: 'Lịch lái thử', permissions: ['Leads.View', 'Leads.Manage'], ready: false },
-  { to: '/users', label: 'Người dùng', permissions: ['Users.Manage'], ready: true },
-  { to: '/roles', label: 'Ma trận quyền', permissions: ['Users.Manage'], ready: true },
-  { to: '/settings', label: 'Cấu hình website', permissions: ['Settings.Manage'], ready: true },
-  { to: '/audit-log', label: 'Nhật ký thao tác', permissions: ['AuditLog.View'], ready: true },
+  { to: '/', label: 'Trang chủ', icon: LayoutDashboard, ready: true },
+  { to: '/brands', label: 'Hãng xe', icon: Tag, group: 'Danh mục xe', permissions: ['Catalog.Edit'], ready: true },
+  { to: '/models', label: 'Mẫu xe', icon: Car, group: 'Danh mục xe', permissions: ['Catalog.Edit'], ready: true },
+  { to: '/leads', label: 'Khách hàng quan tâm', icon: Inbox, group: 'Bán hàng', permissions: ['Leads.View', 'Leads.Manage'], ready: false },
+  { to: '/test-drives', label: 'Lịch lái thử', icon: CalendarClock, group: 'Bán hàng', permissions: ['Leads.View', 'Leads.Manage'], ready: false },
+  { to: '/showrooms', label: 'Showroom', icon: Store, group: 'Hệ thống', permissions: ['Showrooms.Manage'], ready: true },
+  { to: '/users', label: 'Người dùng', icon: Users, group: 'Hệ thống', permissions: ['Users.Manage'], ready: true },
+  { to: '/roles', label: 'Ma trận quyền', icon: ShieldCheck, group: 'Hệ thống', permissions: ['Users.Manage'], ready: true },
+  { to: '/settings', label: 'Cấu hình website', icon: Settings, group: 'Hệ thống', permissions: ['Settings.Manage'], ready: true },
+  { to: '/audit-log', label: 'Nhật ký thao tác', icon: ScrollText, group: 'Hệ thống', permissions: ['AuditLog.View'], ready: true },
 ];
 
 export function hasAnyPermission(
@@ -35,8 +43,13 @@ export function visibleMenu(owned: readonly string[]): MenuItem[] {
   return menu.filter((i) => i.ready && hasAnyPermission(owned, i.permissions));
 }
 
+/** Mục menu ứng với một path (khớp theo đoạn đầu), hoặc `undefined` nếu không có. */
+export function menuItemForPath(pathname: string): MenuItem | undefined {
+  const seg = '/' + (pathname.split('/')[1] ?? '');
+  return menu.find((i) => i.to === seg);
+}
+
 /** Permission cần cho một path (khớp theo tiền tố đoạn đầu), hoặc `undefined` nếu route không giới hạn. */
 export function permissionsForPath(pathname: string): readonly string[] | undefined {
-  const seg = '/' + (pathname.split('/')[1] ?? '');
-  return menu.find((i) => i.to === seg)?.permissions;
+  return menuItemForPath(pathname)?.permissions;
 }

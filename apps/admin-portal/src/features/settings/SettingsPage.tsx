@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@car-dealership/ui/components/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@car-dealership/ui/components/form';
 import { Input } from '@car-dealership/ui/components/input';
@@ -74,9 +75,8 @@ export function SettingsPage() {
   if (!query.data) return <p className="text-muted-foreground">Đang tải…</p>;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Cấu hình website</h1>
-      <p className="text-sm text-muted-foreground">Lưu toàn bộ hoặc không lưu gì: nếu một khóa sai, không khóa nào được lưu.</p>
+    <div className="flex max-w-3xl flex-col gap-5">
+      <PageHeader title="Cấu hình website" description="Lưu toàn bộ hoặc không lưu gì: nếu một khóa sai, không khóa nào được lưu." />
       {conflict && <ConflictPanel entity="cấu hình" onCopy={copy} onReload={() => void queryClient.invalidateQueries({ queryKey: KEY })} reloading={query.isFetching} />}
       <Form {...form}>
         <form noValidate onSubmit={form.handleSubmit((v) => { setFormError(undefined); save.mutate(v); })} className="flex flex-col gap-4">

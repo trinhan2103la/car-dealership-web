@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@car-dealership/ui/components/button';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -56,10 +57,13 @@ export function UsersPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Người dùng</h1>
-        <Button onClick={() => setEditing('new')}>Thêm người dùng</Button>
-      </div>
+      <PageHeader
+        title="Người dùng"
+        description="Tài khoản quản trị, Role và showroom được phép truy cập."
+        actions={
+          <Button onClick={() => setEditing('new')}>Thêm người dùng</Button>
+        }
+      />
       <DataTable
         caption="Danh sách người dùng quản trị" columns={columns} data={list.data?.items ?? []} total={list.data?.totalCount ?? 0}
         state={state} dispatch={dispatch} config={USER_TABLE} isLoading={list.isPending} error={list.error}
