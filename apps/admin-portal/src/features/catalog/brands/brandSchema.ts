@@ -14,6 +14,7 @@ export const brandSchema = z.object({
     .min(LIMITS.displayOrderMin, `Từ ${LIMITS.displayOrderMin} đến ${LIMITS.displayOrderMax}.`)
     .max(LIMITS.displayOrderMax, `Từ ${LIMITS.displayOrderMin} đến ${LIMITS.displayOrderMax}.`),
   logoKey: z.string().trim().max(LIMITS.logoKeyMax, `Tối đa ${LIMITS.logoKeyMax} ký tự.`),
+  active: z.boolean(),
 });
 
 export type BrandFormValues = z.infer<typeof brandSchema>;

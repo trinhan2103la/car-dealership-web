@@ -20,14 +20,14 @@ export function FilterBar({
         if (f.type === 'select') {
           const id = `filter-${f.key}`;
           return (
-            <div key={f.key} className="flex flex-col gap-1">
-              <Label htmlFor={id}>{f.label}</Label>
+            <div key={f.key} className="flex flex-col">
+              <Label htmlFor={id} className="sr-only">{f.label}</Label>
               <NativeSelect
                 id={id}
                 value={state.filters[f.key] ?? ''}
                 onChange={(e) => dispatch({ type: 'filter', key: f.key, value: e.target.value || undefined })}
               >
-                <option value="">Tất cả</option>
+                <option value="">{`Tất cả ${f.label.toLowerCase()}`}</option>
                 {f.options.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -43,7 +43,7 @@ export function FilterBar({
         if (f.type === 'checkbox') {
           const id = `filter-${f.key}`;
           return (
-            <div key={f.key} className="flex items-center gap-2 self-end pb-2">
+            <div key={f.key} className="flex items-center gap-2 self-center rounded-full border bg-card px-3 py-1.5 text-sm">
               <input
                 id={id}
                 type="checkbox"

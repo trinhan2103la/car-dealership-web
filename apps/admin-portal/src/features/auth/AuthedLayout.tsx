@@ -27,6 +27,7 @@ export function AuthedLayout() {
   return (
     <AppLayout
       email={data.user.email}
+      roles={data.user.roles}
       permissions={data.user.permissions}
       onLogout={() => mutation.mutate()}
       loggingOut={mutation.isPending}

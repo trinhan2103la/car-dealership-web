@@ -9,6 +9,8 @@ export interface Brand {
   displayOrder: number;
   logoKey?: string | null;
   isDemo: boolean;
+  /** Chỉ có ở danh sách. */
+  carModelCount?: number | null;
   concurrencyStamp: string;
 }
 
@@ -23,6 +25,10 @@ export interface CarModelSummary {
   minPublishedPrice?: number | null;
   maxPublishedPrice?: number | null;
   publishedAt?: string | null;
+  /** Chỉ có ở danh sách quản trị. */
+  coverStorageKey?: string | null;
+  variantCount?: number;
+  updatedAt?: string;
   concurrencyStamp: string;
 }
 

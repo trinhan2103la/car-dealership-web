@@ -99,7 +99,7 @@ describe('RoleMatrixPage', () => {
       ],
     });
     wrap(<RoleMatrixPage />);
-    expect(await screen.findByText('Nhân viên bán hàng')).toBeInTheDocument();
+    expect(await screen.findByText('SalesStaff')).toBeInTheDocument();
     expect(screen.getByText('Trong showroom được gán')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();

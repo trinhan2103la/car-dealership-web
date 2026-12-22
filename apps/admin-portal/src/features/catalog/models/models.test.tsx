@@ -37,7 +37,7 @@ beforeEach(() => vi.clearAllMocks());
 describe('ModelForm', () => {
   it('tạo mới: bắt buộc chọn hãng', async () => {
     renderForm();
-    await userEvent.type(screen.getByLabelText('Tên mẫu xe'), 'Camry');
+    await userEvent.type(screen.getByLabelText(/^Tên mẫu xe/), 'Camry');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     expect(await screen.findByText('Chọn hãng xe.')).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
@@ -46,8 +46,8 @@ describe('ModelForm', () => {
   it('tạo mới thành công gọi onCreated với id mới', async () => {
     vi.mocked(api.post).mockResolvedValue({ id: 'new-id' });
     const { onCreated } = renderForm();
-    await userEvent.selectOptions(screen.getByLabelText('Hãng xe'), 'b1');
-    await userEvent.type(screen.getByLabelText('Tên mẫu xe'), 'Camry');
+    await userEvent.selectOptions(screen.getByLabelText(/^Hãng xe/), 'b1');
+    await userEvent.type(screen.getByLabelText(/^Tên mẫu xe/), 'Camry');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
     expect(vi.mocked(api.post).mock.calls[0]![1]).toMatchObject({ brandId: 'b1', slug: 'camry' });
@@ -56,8 +56,8 @@ describe('ModelForm', () => {
   it('sửa gửi concurrencyStamp, không cho đổi hãng', async () => {
     vi.mocked(api.put).mockResolvedValue({});
     renderForm(model);
-    expect(screen.getByLabelText('Hãng xe')).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('Tên mẫu xe'), ' 2');
+    expect(screen.getByLabelText(/^Hãng xe/)).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/^Tên mẫu xe/), ' 2');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     await waitFor(() => expect(api.put).toHaveBeenCalled());
     expect(vi.mocked(api.put).mock.calls[0]![1]).toMatchObject({ concurrencyStamp: 'st1', name: 'Vios 2' });
@@ -66,10 +66,10 @@ describe('ModelForm', () => {
   it('409 xung đột: hiện ConflictPanel, giữ nguyên nội dung đang nhập, tải lại bản mới', async () => {
     vi.mocked(api.put).mockRejectedValue(new ApiError({ title: 'Dữ liệu đã bị thay đổi', status: 409 }));
     const { invalidate } = renderForm(model);
-    await userEvent.type(screen.getByLabelText('Tên mẫu xe'), ' bản của tôi');
+    await userEvent.type(screen.getByLabelText(/^Tên mẫu xe/), ' bản của tôi');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     expect(await screen.findByText(/Có người vừa sửa mẫu xe này/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Tên mẫu xe')).toHaveValue('Vios bản của tôi');
+    expect(screen.getByLabelText(/^Tên mẫu xe/)).toHaveValue('Vios bản của tôi');
     await userEvent.click(screen.getByRole('button', { name: 'Tải bản mới nhất' }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['car-models', 'm1'] });
   });
@@ -77,7 +77,7 @@ describe('ModelForm', () => {
   it('409 trùng Slug không phải xung đột: hiện ở trường Slug', async () => {
     vi.mocked(api.put).mockRejectedValue(new ApiError({ title: 'Trùng', status: 409, field: 'slug', detail: 'Slug đã tồn tại' }));
     renderForm(model);
-    await userEvent.type(screen.getByLabelText('Tên mẫu xe'), 'x');
+    await userEvent.type(screen.getByLabelText(/^Tên mẫu xe/), 'x');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     expect(await screen.findByText('Slug đã tồn tại')).toBeInTheDocument();
     expect(screen.queryByText(/Có người vừa sửa/)).not.toBeInTheDocument();

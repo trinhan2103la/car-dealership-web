@@ -62,7 +62,7 @@ describe('ChangesTable', () => {
   });
   it('rỗng', () => {
     render(<ChangesTable changes={[]} />);
-    expect(screen.getByText('Không có thay đổi chi tiết.')).toBeInTheDocument();
+    expect(screen.getByText('Không có thay đổi dữ liệu.')).toBeInTheDocument();
   });
 });
 

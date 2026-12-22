@@ -1,4 +1,4 @@
-import { Badge } from '@car-dealership/ui/components/badge';
+import { cn } from '@car-dealership/ui/lib/utils';
 import type { BrandStatus, CatalogStatus } from './types';
 
 const LABEL: Record<string, string> = {
@@ -10,15 +10,26 @@ const LABEL: Record<string, string> = {
   Inactive: 'Ngừng hoạt động',
 };
 
-const VARIANT: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  Published: 'default',
-  Active: 'default',
-  Draft: 'secondary',
-  Hidden: 'outline',
-  Inactive: 'outline',
-  Archived: 'outline',
+/** Màu theo thiết kế: xanh lá = đang hiển thị, hổ phách = tạm ẩn, xám = nháp/ngừng. */
+const TONE: Record<string, string> = {
+  Published: 'bg-green-100 text-green-700',
+  Active: 'bg-green-100 text-green-700',
+  Hidden: 'bg-amber-100 text-amber-700',
+  Draft: 'bg-slate-200 text-slate-700',
+  Inactive: 'bg-slate-200 text-slate-700',
+  Archived: 'bg-slate-200 text-slate-700',
 };
 
 export function StatusBadge({ status }: { status: CatalogStatus | BrandStatus | string }) {
-  return <Badge variant={VARIANT[status] ?? 'outline'}>{LABEL[status] ?? status}</Badge>;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5',
+        TONE[status] ?? 'bg-slate-200 text-slate-700',
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      {LABEL[status] ?? status}
+    </span>
+  );
 }

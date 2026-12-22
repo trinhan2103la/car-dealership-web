@@ -19,8 +19,8 @@ describe('visibleMenu', () => {
   it('ContentEditor thấy catalog + settings, không thấy users/audit', () => {
     const l = labels(['Catalog.Edit', 'Catalog.Publish', 'Settings.Manage']);
     expect(l).toEqual(expect.arrayContaining(['Hãng xe', 'Mẫu xe', 'Cấu hình website']));
-    expect(l).not.toContain('Người dùng');
-    expect(l).not.toContain('Nhật ký thao tác');
+    expect(l).not.toContain('Người dùng & quyền');
+    expect(l).not.toContain('Audit log');
   });
   it('mục chưa làm (Leads) không vào menu dù có quyền', () => {
     expect(labels(['Leads.View'])).toEqual(['Trang chủ']);
