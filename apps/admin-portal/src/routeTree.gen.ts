@@ -12,6 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedAuditLogRouteImport } from './routes/_authed/audit-log'
+import { Route as AuthedBrandsRouteImport } from './routes/_authed/brands'
+import { Route as AuthedRolesRouteImport } from './routes/_authed/roles'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedShowroomsRouteImport } from './routes/_authed/showrooms'
+import { Route as AuthedUsersRouteImport } from './routes/_authed/users'
+import { Route as AuthedModelsIndexRouteImport } from './routes/_authed/models/index'
+import { Route as AuthedModelsIdRouteImport } from './routes/_authed/models/$id'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -27,27 +35,123 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAuditLogRoute = AuthedAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedBrandsRoute = AuthedBrandsRouteImport.update({
+  id: '/brands',
+  path: '/brands',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedRolesRoute = AuthedRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedShowroomsRoute = AuthedShowroomsRouteImport.update({
+  id: '/showrooms',
+  path: '/showrooms',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedUsersRoute = AuthedUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedModelsIndexRoute = AuthedModelsIndexRouteImport.update({
+  id: '/models/',
+  path: '/models/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedModelsIdRoute = AuthedModelsIdRouteImport.update({
+  id: '/models/$id',
+  path: '/models/$id',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
+  '/audit-log': typeof AuthedAuditLogRoute
+  '/brands': typeof AuthedBrandsRoute
+  '/roles': typeof AuthedRolesRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/showrooms': typeof AuthedShowroomsRoute
+  '/users': typeof AuthedUsersRoute
+  '/models/$id': typeof AuthedModelsIdRoute
+  '/models/': typeof AuthedModelsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/audit-log': typeof AuthedAuditLogRoute
+  '/brands': typeof AuthedBrandsRoute
+  '/roles': typeof AuthedRolesRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/showrooms': typeof AuthedShowroomsRoute
+  '/users': typeof AuthedUsersRoute
   '/': typeof AuthedIndexRoute
+  '/models/$id': typeof AuthedModelsIdRoute
+  '/models': typeof AuthedModelsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authed/audit-log': typeof AuthedAuditLogRoute
+  '/_authed/brands': typeof AuthedBrandsRoute
+  '/_authed/roles': typeof AuthedRolesRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/showrooms': typeof AuthedShowroomsRoute
+  '/_authed/users': typeof AuthedUsersRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/models/$id': typeof AuthedModelsIdRoute
+  '/_authed/models/': typeof AuthedModelsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/audit-log'
+    | '/brands'
+    | '/roles'
+    | '/settings'
+    | '/showrooms'
+    | '/users'
+    | '/models/$id'
+    | '/models/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/'
-  id: '__root__' | '/_authed' | '/login' | '/_authed/'
+  to:
+    | '/login'
+    | '/audit-log'
+    | '/brands'
+    | '/roles'
+    | '/settings'
+    | '/showrooms'
+    | '/users'
+    | '/'
+    | '/models/$id'
+    | '/models'
+  id:
+    | '__root__'
+    | '/_authed'
+    | '/login'
+    | '/_authed/audit-log'
+    | '/_authed/brands'
+    | '/_authed/roles'
+    | '/_authed/settings'
+    | '/_authed/showrooms'
+    | '/_authed/users'
+    | '/_authed/'
+    | '/_authed/models/$id'
+    | '/_authed/models/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -78,15 +182,87 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/audit-log': {
+      id: '/_authed/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AuthedAuditLogRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/brands': {
+      id: '/_authed/brands'
+      path: '/brands'
+      fullPath: '/brands'
+      preLoaderRoute: typeof AuthedBrandsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/roles': {
+      id: '/_authed/roles'
+      path: '/roles'
+      fullPath: '/roles'
+      preLoaderRoute: typeof AuthedRolesRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/showrooms': {
+      id: '/_authed/showrooms'
+      path: '/showrooms'
+      fullPath: '/showrooms'
+      preLoaderRoute: typeof AuthedShowroomsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/users': {
+      id: '/_authed/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthedUsersRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/models/': {
+      id: '/_authed/models/'
+      path: '/models'
+      fullPath: '/models/'
+      preLoaderRoute: typeof AuthedModelsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/models/$id': {
+      id: '/_authed/models/$id'
+      path: '/models/$id'
+      fullPath: '/models/$id'
+      preLoaderRoute: typeof AuthedModelsIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
 interface AuthedRouteChildren {
+  AuthedAuditLogRoute: typeof AuthedAuditLogRoute
+  AuthedBrandsRoute: typeof AuthedBrandsRoute
+  AuthedRolesRoute: typeof AuthedRolesRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedShowroomsRoute: typeof AuthedShowroomsRoute
+  AuthedUsersRoute: typeof AuthedUsersRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedModelsIdRoute: typeof AuthedModelsIdRoute
+  AuthedModelsIndexRoute: typeof AuthedModelsIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAuditLogRoute: AuthedAuditLogRoute,
+  AuthedBrandsRoute: AuthedBrandsRoute,
+  AuthedRolesRoute: AuthedRolesRoute,
+  AuthedSettingsRoute: AuthedSettingsRoute,
+  AuthedShowroomsRoute: AuthedShowroomsRoute,
+  AuthedUsersRoute: AuthedUsersRoute,
   AuthedIndexRoute: AuthedIndexRoute,
+  AuthedModelsIdRoute: AuthedModelsIdRoute,
+  AuthedModelsIndexRoute: AuthedModelsIndexRoute,
 }
 
 const AuthedRouteWithChildren =

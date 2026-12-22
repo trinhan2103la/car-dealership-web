@@ -21,18 +21,4 @@ export const meQueryOptions = queryOptions({
     !(error instanceof ApiError && error.status === 401) && count < 2,
 });
 
-/**
- * Chỉ nhận path nội bộ bắt đầu bằng "/" và KHÔNG bắt đầu bằng "//" (chặn open redirect).
- * Chặn thêm "/\" vì một số trình duyệt coi "\" như "/".
- */
-export function safeReturnTo(value: unknown): string {
-  if (typeof value !== 'string') return '/';
-  if (
-    !value.startsWith('/') ||
-    value.startsWith('//') ||
-    value.startsWith('/\\')
-  )
-    return '/';
-  if (value.startsWith('/login')) return '/';
-  return value;
-}
+export { safeReturnTo } from '@/features/auth/safeReturnTo';

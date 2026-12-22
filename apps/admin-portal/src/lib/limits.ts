@@ -1,0 +1,23 @@
+/** Giới hạn nghiệp vụ, khớp `CatalogConsts` ở Core_API. Server vẫn là nơi quyết định cuối. */
+export const LIMITS = {
+  nameMax: 100,
+  slugMax: 100,
+  logoKeyMax: 200,
+  descriptionMax: 5000,
+  displayOrderMin: 0,
+  displayOrderMax: 9999,
+  priceMin: 1,
+  priceMax: 100_000_000_000,
+  seatsMin: 2,
+  seatsMax: 16,
+  keySpecTextMax: 100,
+  extraSpecMaxCount: 200,
+  extraSpecGroupMax: 100,
+  extraSpecNameMax: 100,
+  extraSpecValueMax: 255,
+  extraSpecUnitMax: 20,
+  imageMaxCount: 30,
+  imageAltMin: 5,
+  imageAltMax: 150,
+  imageMaxBytes: 5_242_880,
+} as const;
