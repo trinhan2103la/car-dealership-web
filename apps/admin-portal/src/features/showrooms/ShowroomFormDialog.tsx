@@ -1,7 +1,12 @@
 import { Button } from '@car-dealership/ui/components/button';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from '@car-dealership/ui/components/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@car-dealership/ui/components/sheet';
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from '@car-dealership/ui/components/form';
@@ -11,6 +16,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { SubmitButton } from '@/components/feedback/SubmitButton';
+import { Alert } from '@/components/ui/alert';
+import { Switch } from '@/components/ui/switch';
 import { notifySuccess } from '@/components/feedback/toast';
 import { ApiError } from '@/lib/api-error';
 import { api } from '@/lib/api/client';
@@ -84,6 +91,8 @@ export function ShowroomFormDialog({
   const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string>();
   const [serverDayErrors, setServerDayErrors] = useState<Record<string, string>>({});
+  const [active, setActive] = useState(true);
+  const [blocking, setBlocking] = useState<string>();
   const form = useForm<ShowroomFormValues>({ resolver: zodResolver(showroomSchema), defaultValues: EMPTY });
   const hours = form.watch('openingHours');
   const [submitted, setSubmitted] = useState(false);
@@ -95,6 +104,8 @@ export function ShowroomFormDialog({
     setFormError(undefined);
     setServerDayErrors({});
     setSubmitted(false);
+    setActive(showroom ? showroom.status === 'Active' : true);
+    setBlocking(undefined);
     form.reset(toShowroomValues(showroom));
   }, [open, showroom, form]);
 
@@ -111,6 +122,12 @@ export function ShowroomFormDialog({
       onOpenChange(false);
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 422) {
+        const n = error.problem.upcomingTestDriveCount;
+        setBlocking(n ? `Không thể chuyển sang Ngưng khi còn ${n} lịch lái thử sắp tới.` : error.problem.title);
+        void queryClient.invalidateQueries({ queryKey: ['showrooms'] });
+        return;
+      }
       const { days, rest } = splitDayErrors(error);
       setServerDayErrors(days);
       setFormError(rest ? applyFieldErrors(rest, form.setError) : undefined);
@@ -135,14 +152,14 @@ export function ShowroomFormDialog({
   );
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !mutation.isPending && onOpenChange(o)}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{showroom ? 'Sửa showroom' : 'Thêm showroom'}</DialogTitle>
-          <DialogDescription>Giờ mở cửa là giờ địa phương của showroom.</DialogDescription>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={(o) => !mutation.isPending && onOpenChange(o)}>
+      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-[560px]">
+        <SheetHeader className="border-b p-5">
+          <SheetTitle>{showroom ? 'Sửa showroom' : 'Thêm showroom'}</SheetTitle>
+          <SheetDescription>Giờ mở cửa là giờ địa phương của showroom.</SheetDescription>
+        </SheetHeader>
         <Form {...form}>
-          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+          <form noValidate onSubmit={submit} className="flex flex-col gap-[18px] p-5">
             {text('name', 'Tên showroom')}
             {text('address', 'Địa chỉ')}
             <div className="grid gap-4 sm:grid-cols-2">
@@ -173,14 +190,16 @@ export function ShowroomFormDialog({
                 </div>
               ))}
             </fieldset>
-            <div role="alert" aria-live="polite" className="min-h-5 text-sm text-destructive">{formError}</div>
-            <DialogFooter>
+            <Switch label="Hoạt động" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            {blocking && <Alert tone="amber">{blocking}</Alert>}
+            <div role="alert" aria-live="polite" className="min-h-0 text-sm text-destructive">{formError}</div>
+            <SheetFooter className="flex-row justify-end gap-2 border-t px-0 pb-0 pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>Hủy</Button>
               <SubmitButton pending={mutation.isPending}>Lưu</SubmitButton>
-            </DialogFooter>
+            </SheetFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

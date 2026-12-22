@@ -1,5 +1,5 @@
 import {
-  CalendarClock, Car, Inbox, LayoutDashboard, ScrollText, Settings, ShieldCheck, Store, Tag, Users,
+  CalendarClock, Car, Inbox, LayoutDashboard, ScrollText, Settings, Store, Tag, Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -26,10 +26,9 @@ export const menu: readonly MenuItem[] = [
   { to: '/leads', label: 'Khách hàng quan tâm', icon: Inbox, group: 'Bán hàng', permissions: ['Leads.View', 'Leads.Manage'], ready: false },
   { to: '/test-drives', label: 'Lịch lái thử', icon: CalendarClock, group: 'Bán hàng', permissions: ['Leads.View', 'Leads.Manage'], ready: false },
   { to: '/showrooms', label: 'Showroom', icon: Store, group: 'Hệ thống', permissions: ['Showrooms.Manage'], ready: true },
-  { to: '/users', label: 'Người dùng', icon: Users, group: 'Hệ thống', permissions: ['Users.Manage'], ready: true },
-  { to: '/roles', label: 'Ma trận quyền', icon: ShieldCheck, group: 'Hệ thống', permissions: ['Users.Manage'], ready: true },
+  { to: '/users', label: 'Người dùng & quyền', icon: Users, group: 'Hệ thống', permissions: ['Users.Manage'], ready: true },
   { to: '/settings', label: 'Cấu hình website', icon: Settings, group: 'Hệ thống', permissions: ['Settings.Manage'], ready: true },
-  { to: '/audit-log', label: 'Nhật ký thao tác', icon: ScrollText, group: 'Hệ thống', permissions: ['AuditLog.View'], ready: true },
+  { to: '/audit-log', label: 'Audit log', icon: ScrollText, group: 'Hệ thống', permissions: ['AuditLog.View'], ready: true },
 ];
 
 export function hasAnyPermission(

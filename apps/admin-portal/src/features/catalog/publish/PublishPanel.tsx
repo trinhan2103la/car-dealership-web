@@ -51,8 +51,8 @@ export function PublishPanel({ model, brandSlug }: { model: CarModel; brandSlug?
   const publicUrl = PUBLIC_SITE && brandSlug ? `${PUBLIC_SITE.replace(/\/+$/, '')}/xe/${brandSlug}/${model.slug}` : undefined;
 
   return (
-    <section aria-labelledby="publish-heading" className="flex flex-col gap-4">
-      <h2 id="publish-heading" className="text-lg font-semibold">Xuất bản</h2>
+    <section aria-labelledby="publish-heading" className="flex flex-col gap-4 rounded-[14px] border bg-card p-5 shadow-sm">
+      <h2 id="publish-heading" className="text-[15px] font-bold">Vòng đời &amp; xuất bản</h2>
 
       <div className="flex flex-wrap items-center gap-2 rounded-md border p-3">
         <span className="font-medium">{model.name}</span>
@@ -80,8 +80,8 @@ export function PublishPanel({ model, brandSlug }: { model: CarModel; brandSlug?
       </div>
 
       {failed?.scope === 'model' && (
-        <div role="alert" className="rounded-md border border-destructive/50 p-3">
-          <p className="mb-2 text-sm font-medium text-destructive">Chưa thể xuất bản, còn {failed.rules.length} điều kiện chưa đạt:</p>
+        <div role="alert" className="rounded-[10px] border border-amber-200 bg-amber-50 p-3">
+          <p className="mb-2 text-sm font-medium text-amber-800">Chưa thể xuất bản, còn {failed.rules.length} điều kiện chưa đạt:</p>
           <PublishChecklist rules={failed.rules} />
         </div>
       )}

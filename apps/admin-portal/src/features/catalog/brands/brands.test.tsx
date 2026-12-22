@@ -33,17 +33,17 @@ function open(props: { brand?: Brand } = {}) {
 beforeEach(() => vi.clearAllMocks());
 
 describe('BrandFormDialog', () => {
-  it('gợi ý Slug từ tên khi tạo, bbỏ dấu', async () => {
+  it('gợi ý Slug từ tên khi tạo, bỏ dấu', async () => {
     open();
-    await userEvent.type(screen.getByLabelText('Tên hãng'), 'Đà Lạt Motor');
-    expect(screen.getByLabelText('Slug')).toHaveValue('da-lat-motor');
+    await userEvent.type(screen.getByLabelText(/Tên thương hiệu/), 'Đà Lạt Motor');
+    expect(screen.getByLabelText(/^Slug/)).toHaveValue('da-lat-motor');
   });
 
   it('sửa Slug tay thì không bị ghi đè nữa', async () => {
     open();
-    await userEvent.type(screen.getByLabelText('Slug'), 'tuy-chinh');
-    await userEvent.type(screen.getByLabelText('Tên hãng'), 'Abc');
-    expect(screen.getByLabelText('Slug')).toHaveValue('tuy-chinh');
+    await userEvent.type(screen.getByLabelText(/^Slug/), 'tuy-chinh');
+    await userEvent.type(screen.getByLabelText(/Tên thương hiệu/), 'Abc');
+    expect(screen.getByLabelText(/^Slug/)).toHaveValue('tuy-chinh');
   });
 
   it('báo lỗi khi tên rỗng, không gọi API', async () => {
@@ -56,7 +56,7 @@ describe('BrandFormDialog', () => {
   it('tạo mới gửi đúng body và đóng hộp thoại', async () => {
     vi.mocked(api.post).mockResolvedValue({});
     const { onOpenChange } = open();
-    await userEvent.type(screen.getByLabelText('Tên hãng'), 'Kia');
+    await userEvent.type(screen.getByLabelText(/Tên thương hiệu/), 'Kia');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(api.post).toHaveBeenCalledWith('/api/admin/brands', {
@@ -77,7 +77,7 @@ describe('BrandFormDialog', () => {
       new ApiError({ title: 'Trùng', status: 409, field: 'slug', detail: 'Slug đã được dùng' }),
     );
     const { onOpenChange } = open();
-    await userEvent.type(screen.getByLabelText('Tên hãng'), 'Kia');
+    await userEvent.type(screen.getByLabelText(/Tên thương hiệu/), 'Kia');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     expect(await screen.findByText('Slug đã được dùng')).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);

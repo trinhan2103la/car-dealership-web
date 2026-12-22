@@ -16,7 +16,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { errorMessage } from '@/lib/api/problem';
 import { FilterBar } from './filters';
@@ -48,6 +48,9 @@ export interface DataTableProps<T> {
   emptyMessage?: string;
   getRowId?: (row: T) => string;
   toolbar?: ReactNode;
+  /** Hàng mở rộng ngay dưới một dòng (ví dụ chi tiết thay đổi); trả 
+ull để không hiện. Nên là một <TableRow>. */
+  renderSubRow?: (row: T) => ReactNode;
 }
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -72,6 +75,7 @@ export function DataTable<T>({
   emptyMessage = 'Không có dữ liệu.',
   getRowId,
   toolbar,
+  renderSubRow,
 }: DataTableProps<T>) {
   const table = useReactTable({
     data: data as T[],
@@ -190,11 +194,13 @@ export function DataTable<T>({
                 </TableRow>
               ) : (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} className="hover:bg-slate-50">
+                  <Fragment key={row.id}><TableRow className="hover:bg-slate-50">
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="px-3.5 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                     ))}
                   </TableRow>
+                  {renderSubRow?.(row.original)}
+                </Fragment>
                 ))
               )}
             </TableBody>

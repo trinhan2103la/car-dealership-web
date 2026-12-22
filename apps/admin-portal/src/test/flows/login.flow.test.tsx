@@ -56,7 +56,7 @@ describe('luồng đăng nhập', () => {
     for (const label of ['Trang chủ', 'Hãng xe', 'Mẫu xe', 'Cấu hình website']) {
       expect(within(menu).getByText(label)).toBeInTheDocument();
     }
-    for (const label of ['Người dùng', 'Nhật ký thao tác', 'Showroom', 'Ma trận quyền']) {
+    for (const label of ['Người dùng & quyền', 'Audit log', 'Showroom', 'Audit log']) {
       expect(within(menu).queryByText(label)).not.toBeInTheDocument();
     }
   });

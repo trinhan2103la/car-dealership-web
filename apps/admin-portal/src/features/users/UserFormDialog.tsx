@@ -1,7 +1,12 @@
 import { Button } from '@car-dealership/ui/components/button';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from '@car-dealership/ui/components/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@car-dealership/ui/components/sheet';
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from '@car-dealership/ui/components/form';
@@ -95,14 +100,14 @@ export function UserFormDialog({
   const toggle = (list: string[], value: string, on: boolean) => (on ? [...new Set([...list, value])] : list.filter((x) => x !== value));
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !mutation.isPending && onOpenChange(o)}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{editing ? `Sửa quyền: ${user.email}` : 'Thêm người dùng'}</DialogTitle>
-          <DialogDescription>Mật khẩu 12–128 ký tự. Showroom chỉ áp dụng cho Role nhân viên bán hàng.</DialogDescription>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={(o) => !mutation.isPending && onOpenChange(o)}>
+      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-[560px]">
+        <SheetHeader className="border-b p-5">
+          <SheetTitle>{editing ? `Sửa quyền: ${user.email}` : 'Thêm người dùng'}</SheetTitle>
+          <SheetDescription>Mật khẩu 12–128 ký tự. Showroom chỉ áp dụng cho Role nhân viên bán hàng.</SheetDescription>
+        </SheetHeader>
         <Form {...form}>
-          <form noValidate onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="flex flex-col gap-4">
+          <form noValidate onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="flex flex-col gap-[18px] p-5">
             {!editing && (
               <>
                 <FormField control={form.control} name="email" render={({ field }) => (
@@ -159,13 +164,13 @@ export function UserFormDialog({
               )} />
             )}
             <div role="alert" aria-live="polite" className="min-h-5 text-sm text-destructive">{formError}</div>
-            <DialogFooter>
+            <SheetFooter className="flex-row justify-end gap-2 border-t px-0 pb-0 pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>Hủy</Button>
               <SubmitButton pending={mutation.isPending}>Lưu</SubmitButton>
-            </DialogFooter>
+            </SheetFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
