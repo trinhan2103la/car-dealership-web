@@ -8,6 +8,14 @@ const LABEL: Record<string, string> = {
   Archived: 'Lưu trữ',
   Active: 'Hoạt động',
   Inactive: 'Ngừng hoạt động',
+  New: 'Mới',
+  Contacted: 'Đã liên hệ',
+  Closed: 'Đã đóng',
+  Spam: 'Spam',
+  Registered: 'Đã đăng ký',
+  Confirmed: 'Đã xác nhận',
+  Completed: 'Hoàn thành',
+  Cancelled: 'Đã hủy',
 };
 
 /** Màu theo thiết kế: xanh lá = đang hiển thị, hổ phách = tạm ẩn, xám = nháp/ngừng. */
@@ -18,6 +26,14 @@ const TONE: Record<string, string> = {
   Draft: 'bg-slate-200 text-slate-700',
   Inactive: 'bg-slate-200 text-slate-700',
   Archived: 'bg-slate-200 text-slate-700',
+  New: 'bg-blue-100 text-blue-700',
+  Registered: 'bg-blue-100 text-blue-700',
+  Contacted: 'bg-violet-100 text-violet-700',
+  Confirmed: 'bg-violet-100 text-violet-700',
+  Completed: 'bg-green-100 text-green-700',
+  Spam: 'bg-red-100 text-red-700',
+  Closed: 'bg-slate-200 text-slate-700',
+  Cancelled: 'bg-slate-200 text-slate-700',
 };
 
 export function StatusBadge({ status }: { status: CatalogStatus | BrandStatus | string }) {

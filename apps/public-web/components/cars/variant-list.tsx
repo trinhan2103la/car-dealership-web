@@ -4,7 +4,7 @@ import { displayPrice } from '@/lib/format-price';
 import type { PublicVariant } from '@/lib/public-catalog';
 
 /** Chỉ phiên bản Published (Core đã lọc), mỗi phiên bản kèm Key_Spec và giá tham khảo hoặc "Liên hệ" (Req 3.3, 3.5, 3.6). */
-export function VariantList({ variants }: { variants: readonly PublicVariant[] }) {
+export function VariantList({ variants, car }: { variants: readonly PublicVariant[]; car?: { id: string; name: string } }) {
   if (variants.length === 0) {
     return <p className="text-muted-foreground">Chưa có phiên bản nào được công bố.</p>;
   }
@@ -22,7 +22,7 @@ export function VariantList({ variants }: { variants: readonly PublicVariant[] }
               <p className={`text-lg font-bold tabular-nums ${contact ? 'text-primary' : ''}`}>{displayPrice(v)}</p>
               <p className="text-xs text-muted-foreground">{contact ? 'Giá liên hệ' : 'Giá tham khảo'}</p>
             </div>
-            <LeadCta label="Nhận báo giá" variant="outline" size="sm" />
+            <LeadCta label="Nhận báo giá" kind="consultation" car={car} variant="outline" size="sm" />
           </li>
         );
       })}

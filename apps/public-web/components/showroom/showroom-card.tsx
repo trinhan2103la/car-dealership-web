@@ -59,7 +59,7 @@ export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now?
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <LeadCta label="Liên hệ showroom" size="sm" />
+        <LeadCta label="Liên hệ showroom" kind="showroom-contact" showroomId={showroom.id} size="sm" />
       </div>
 
       {directions ? (
