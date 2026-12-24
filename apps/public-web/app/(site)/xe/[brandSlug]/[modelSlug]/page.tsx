@@ -84,6 +84,7 @@ export default async function CarDetailPage({ params }: Props) {
   const imageBase = imageBaseUrl();
   const [settings, showrooms, featured] = await Promise.all([getPublicSettings(), getPublicShowrooms(), getHomeCars()]);
   const keySpecs = summarizeKeySpecs(car.variants);
+  const leadCar = { id: car.id, name: `${car.brandName} ${car.name}` };
   const priced = car.minPrice !== undefined;
   const related = featured.filter((c) => c.id !== car.id).slice(0, 4);
   const cover = coverOf(car.images);
@@ -156,8 +157,8 @@ export default async function CarDetailPage({ params }: Props) {
             </dl>
           ) : null}
           <div className="grid gap-2">
-            <LeadCta label="Nhận tư vấn và báo giá" size="lg" />
-            <LeadCta label="Đăng ký lái thử" variant="outline" size="lg" />
+            <LeadCta label="Nhận tư vấn và báo giá" kind="consultation" car={leadCar} size="lg" />
+            <LeadCta label="Đăng ký lái thử" kind="test-drive" car={leadCar} variant="outline" size="lg" />
           </div>
           {settings.hotline ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -198,7 +199,7 @@ export default async function CarDetailPage({ params }: Props) {
           Phiên bản và giá tham khảo
         </h2>
         <p className="mt-1 mb-4 text-muted-foreground">Chỉ hiển thị phiên bản đang được xuất bản.</p>
-        <VariantList variants={car.variants} />
+        <VariantList variants={car.variants} car={leadCar} />
       </section>
 
       <section id="specs" aria-labelledby="h-specs" className="scroll-mt-20 pt-10">
@@ -226,7 +227,7 @@ export default async function CarDetailPage({ params }: Props) {
                   <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   {s.address}
                 </p>
-                <LeadCta label="Đặt lịch lái thử" variant="outline" size="sm" className="mt-auto self-start" />
+                <LeadCta label="Đặt lịch lái thử" kind="test-drive" car={leadCar} showroomId={s.id} variant="outline" size="sm" className="mt-auto self-start" />
               </li>
             ))}
           </ul>

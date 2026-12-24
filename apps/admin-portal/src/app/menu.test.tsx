@@ -22,8 +22,8 @@ describe('visibleMenu', () => {
     expect(l).not.toContain('Người dùng & quyền');
     expect(l).not.toContain('Audit log');
   });
-  it('mục chưa làm (Leads) không vào menu dù có quyền', () => {
-    expect(labels(['Leads.View'])).toEqual(['Trang chủ']);
+  it('Leads.View thấy Khách hàng quan tâm và Lịch lái thử', () => {
+    expect(labels(['Leads.View'])).toEqual(['Trang chủ', 'Khách hàng quan tâm', 'Lịch lái thử']);
   });
 });
 

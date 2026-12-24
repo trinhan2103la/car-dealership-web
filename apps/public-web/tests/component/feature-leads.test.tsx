@@ -11,8 +11,9 @@ describe('LeadCta', () => {
     expect(container.querySelector('a, button')).toBeNull();
   });
 
-  it('cờ bật: là link tới /lien-he', () => {
+  it('cờ bật: là nút mở form (không còn "Sắp ra mắt")', () => {
     render(<LeadCta label="Nhận tư vấn" enabled />);
-    expect(screen.getByRole('link', { name: 'Nhận tư vấn' })).toHaveAttribute('href', '/lien-he');
+    expect(screen.getByRole('button', { name: 'Nhận tư vấn' })).toBeInTheDocument();
+    expect(screen.queryByText(/Sắp ra mắt/)).not.toBeInTheDocument();
   });
 });

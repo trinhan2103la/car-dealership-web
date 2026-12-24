@@ -83,8 +83,8 @@ export default async function ContactPage() {
           <h2 id="h-message" className="text-lg font-semibold">
             Gửi tin nhắn tới showroom
           </h2>
-          <p className="mt-1 mb-4 text-sm text-muted-foreground">Biểu mẫu liên hệ trực tuyến sẽ sớm có mặt.</p>
-          <LeadCta label="Mở biểu mẫu liên hệ" />
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">Biểu mẫu mở trong hộp thoại, giữ nguyên dữ liệu khi có lỗi.</p>
+          <LeadCta label="Mở biểu mẫu liên hệ" kind="showroom-contact" />
         </section>
       </div>
     </div>

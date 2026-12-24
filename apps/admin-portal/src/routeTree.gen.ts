@@ -14,9 +14,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedAuditLogRouteImport } from './routes/_authed/audit-log'
 import { Route as AuthedBrandsRouteImport } from './routes/_authed/brands'
+import { Route as AuthedLeadsRouteImport } from './routes/_authed/leads'
 import { Route as AuthedRolesRouteImport } from './routes/_authed/roles'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedShowroomsRouteImport } from './routes/_authed/showrooms'
+import { Route as AuthedTestDrivesRouteImport } from './routes/_authed/test-drives'
 import { Route as AuthedUsersRouteImport } from './routes/_authed/users'
 import { Route as AuthedModelsIndexRouteImport } from './routes/_authed/models/index'
 import { Route as AuthedModelsIdRouteImport } from './routes/_authed/models/$id'
@@ -45,6 +47,11 @@ const AuthedBrandsRoute = AuthedBrandsRouteImport.update({
   path: '/brands',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedLeadsRoute = AuthedLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedRolesRoute = AuthedRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
@@ -58,6 +65,11 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
 const AuthedShowroomsRoute = AuthedShowroomsRouteImport.update({
   id: '/showrooms',
   path: '/showrooms',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedTestDrivesRoute = AuthedTestDrivesRouteImport.update({
+  id: '/test-drives',
+  path: '/test-drives',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedUsersRoute = AuthedUsersRouteImport.update({
@@ -81,9 +93,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/audit-log': typeof AuthedAuditLogRoute
   '/brands': typeof AuthedBrandsRoute
+  '/leads': typeof AuthedLeadsRoute
   '/roles': typeof AuthedRolesRoute
   '/settings': typeof AuthedSettingsRoute
   '/showrooms': typeof AuthedShowroomsRoute
+  '/test-drives': typeof AuthedTestDrivesRoute
   '/users': typeof AuthedUsersRoute
   '/models/$id': typeof AuthedModelsIdRoute
   '/models/': typeof AuthedModelsIndexRoute
@@ -92,9 +106,11 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/audit-log': typeof AuthedAuditLogRoute
   '/brands': typeof AuthedBrandsRoute
+  '/leads': typeof AuthedLeadsRoute
   '/roles': typeof AuthedRolesRoute
   '/settings': typeof AuthedSettingsRoute
   '/showrooms': typeof AuthedShowroomsRoute
+  '/test-drives': typeof AuthedTestDrivesRoute
   '/users': typeof AuthedUsersRoute
   '/': typeof AuthedIndexRoute
   '/models/$id': typeof AuthedModelsIdRoute
@@ -106,9 +122,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authed/audit-log': typeof AuthedAuditLogRoute
   '/_authed/brands': typeof AuthedBrandsRoute
+  '/_authed/leads': typeof AuthedLeadsRoute
   '/_authed/roles': typeof AuthedRolesRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/showrooms': typeof AuthedShowroomsRoute
+  '/_authed/test-drives': typeof AuthedTestDrivesRoute
   '/_authed/users': typeof AuthedUsersRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/models/$id': typeof AuthedModelsIdRoute
@@ -121,9 +139,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/audit-log'
     | '/brands'
+    | '/leads'
     | '/roles'
     | '/settings'
     | '/showrooms'
+    | '/test-drives'
     | '/users'
     | '/models/$id'
     | '/models/'
@@ -132,9 +152,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/audit-log'
     | '/brands'
+    | '/leads'
     | '/roles'
     | '/settings'
     | '/showrooms'
+    | '/test-drives'
     | '/users'
     | '/'
     | '/models/$id'
@@ -145,9 +167,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/_authed/audit-log'
     | '/_authed/brands'
+    | '/_authed/leads'
     | '/_authed/roles'
     | '/_authed/settings'
     | '/_authed/showrooms'
+    | '/_authed/test-drives'
     | '/_authed/users'
     | '/_authed/'
     | '/_authed/models/$id'
@@ -196,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedBrandsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/leads': {
+      id: '/_authed/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof AuthedLeadsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/roles': {
       id: '/_authed/roles'
       path: '/roles'
@@ -215,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/showrooms'
       fullPath: '/showrooms'
       preLoaderRoute: typeof AuthedShowroomsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/test-drives': {
+      id: '/_authed/test-drives'
+      path: '/test-drives'
+      fullPath: '/test-drives'
+      preLoaderRoute: typeof AuthedTestDrivesRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/users': {
@@ -244,9 +282,11 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedAuditLogRoute: typeof AuthedAuditLogRoute
   AuthedBrandsRoute: typeof AuthedBrandsRoute
+  AuthedLeadsRoute: typeof AuthedLeadsRoute
   AuthedRolesRoute: typeof AuthedRolesRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedShowroomsRoute: typeof AuthedShowroomsRoute
+  AuthedTestDrivesRoute: typeof AuthedTestDrivesRoute
   AuthedUsersRoute: typeof AuthedUsersRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedModelsIdRoute: typeof AuthedModelsIdRoute
@@ -256,9 +296,11 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAuditLogRoute: AuthedAuditLogRoute,
   AuthedBrandsRoute: AuthedBrandsRoute,
+  AuthedLeadsRoute: AuthedLeadsRoute,
   AuthedRolesRoute: AuthedRolesRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedShowroomsRoute: AuthedShowroomsRoute,
+  AuthedTestDrivesRoute: AuthedTestDrivesRoute,
   AuthedUsersRoute: AuthedUsersRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedModelsIdRoute: AuthedModelsIdRoute,
