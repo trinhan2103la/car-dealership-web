@@ -1,0 +1,188 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '@/lib/api/client';
+import { AnalyticsPage } from './AnalyticsPage';
+import { addDays, presetRange, todayVn } from './dates';
+import { dashboardPath } from './useDashboard';
+import { MAX_RANGE_DAYS, validateRange } from './validate-range';
+import type { Dashboard } from './types';
+
+vi.mock('@/lib/api/client', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/api/client')>('@/lib/api/client');
+  return { ...actual, api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } };
+});
+
+// Radix Popper (tooltip) can ResizeObserver; jsdom khong co.
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never;
+});
+
+const TODAY = '2026-12-30';
+const DASH: Dashboard = {
+  from: '2026-12-01',
+  to: TODAY,
+  granularity: 'Day',
+  totals: {
+    visits: 1200,
+    uniqueVisitors: { value: 800, available: true },
+    pageViews: 5400,
+    carDetailViews: 900,
+    leads: { consultation: 5, testDrive: 3, showroomContact: 2, total: 10 },
+    testDrives: { registered: 1, confirmed: 2, completed: 3, cancelled: 4 },
+  },
+  conversionRate: { value: 0.83, label: null },
+  series: [],
+  topCarModels: [],
+};
+
+const getMock = vi.mocked(api.get);
+
+function renderPage() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <AnalyticsPage />
+    </QueryClientProvider>,
+  );
+}
+
+const dashboardCalls = () => getMock.mock.calls.map((c) => c[0] as string).filter((p) => p.startsWith('/api/admin/analytics/dashboard'));
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-30T05:00:00Z'));
+  getMock.mockReset();
+  getMock.mockImplementation(async (path: string) => {
+    if (path.startsWith('/api/admin/analytics/dashboard')) return DASH as never;
+    return { totalCount: 0, items: [] } as never;
+  });
+});
+afterEach(() => vi.useRealTimers());
+
+describe('validateRange', () => {
+  it('chap nhan khoang hop le, gom ca khoang 1 ngay va dung 366 ngay', () => {
+    expect(validateRange({ start: TODAY, end: TODAY, today: TODAY }).valid).toBe(true);
+    expect(validateRange({ start: addDays(TODAY, -(MAX_RANGE_DAYS - 1)), end: TODAY, today: TODAY }).valid).toBe(true);
+  });
+  it('tu choi 367 ngay, start > end, end > hom nay, dinh dang sai va ngay khong ton tai', () => {
+    expect(validateRange({ start: addDays(TODAY, -MAX_RANGE_DAYS), end: TODAY, today: TODAY })).toMatchObject({ valid: false, rule: 'too_long' });
+    expect(validateRange({ start: '2026-12-10', end: '2026-12-09', today: TODAY })).toMatchObject({ valid: false, rule: 'start_after_end' });
+    expect(validateRange({ start: '2026-12-10', end: '2026-12-31', today: TODAY })).toMatchObject({ valid: false, rule: 'end_after_today' });
+    expect(validateRange({ start: '', end: TODAY, today: TODAY })).toMatchObject({ valid: false, rule: 'invalid' });
+    expect(validateRange({ start: '2026-02-30', end: TODAY, today: TODAY })).toMatchObject({ valid: false, rule: 'invalid' });
+  });
+});
+
+describe('dates', () => {
+  it('hom nay theo gio Viet Nam: 18:00 UTC da sang ngay hom sau o GMT+7', () => {
+    expect(todayVn(new Date('2026-12-30T16:59:00Z'))).toBe('2026-12-30');
+    expect(todayVn(new Date('2026-12-30T17:00:00Z'))).toBe('2026-12-31');
+  });
+  it('preset 30 ngay gom hai bien (qua ranh gioi nam)', () => {
+    expect(presetRange(30, '2027-01-10')).toEqual({ from: '2026-12-12', to: '2027-01-10' });
+    expect(presetRange(7, TODAY)).toEqual({ from: '2026-12-24', to: TODAY });
+  });
+});
+
+describe('AnalyticsPage: bo loc', () => {
+  it('mac dinh 30 ngay den het hom nay, theo ngay, gui dung query', async () => {
+    renderPage();
+    await screen.findByText('1.200');
+    expect(dashboardCalls()).toEqual([dashboardPath({ preset: 30, from: '2026-12-01', to: TODAY, granularity: 'Day', showroomId: '', carModelId: '' })]);
+    expect(dashboardCalls()[0]).toBe('/api/admin/analytics/dashboard?from=2026-12-01&to=2026-12-30&granularity=Day');
+    expect(screen.getByLabelText('Từ ngày')).toHaveValue('2026-12-01');
+    expect(screen.getByLabelText('Đến ngày')).toHaveValue(TODAY);
+    expect(screen.getByRole('button', { name: '30 ngày' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('bam preset 7 ngay hoac doi do chi tiet, Showroom, CarModel thi goi lai voi tham so moi', async () => {
+    getMock.mockImplementation(async (path: string) => {
+      if (path.startsWith('/api/admin/analytics/dashboard')) return DASH as never;
+      if (path.startsWith('/api/admin/showrooms')) return { totalCount: 1, items: [{ id: 's1', name: 'Showroom Q1' }] } as never;
+      if (path.startsWith('/api/admin/car-models')) return { totalCount: 1, items: [{ id: 'm1', name: 'Model A' }] } as never;
+      return { totalCount: 0, items: [] } as never;
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('1.200');
+    await user.click(screen.getByRole('button', { name: '7 ngày' }));
+    await waitFor(() => expect(dashboardCalls()).toContain('/api/admin/analytics/dashboard?from=2026-12-24&to=2026-12-30&granularity=Day'));
+    await user.selectOptions(screen.getByLabelText('Độ chi tiết'), 'Week');
+    await screen.findByRole('option', { name: 'Showroom Q1' });
+    await user.selectOptions(screen.getByLabelText('Showroom'), 's1');
+    await screen.findByRole('option', { name: 'Model A' });
+    await user.selectOptions(screen.getByLabelText('Mẫu xe'), 'm1');
+    await waitFor(() =>
+      expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2026-12-24&to=2026-12-30&granularity=Week&showroomId=s1&carModelId=m1'),
+    );
+  });
+
+  it.each([
+    ['367 ngay', '2025-12-29', TODAY, /tối đa 366 ngày/],
+    ['start > end', '2026-12-20', '2026-12-10', /trước hoặc bằng ngày kết thúc/],
+    ['end > hom nay', '2026-12-20', '2026-12-31', /không được sau hôm nay/],
+  ])('khoang tuy chon sai (%s): khong gui request, giu du lieu cu, hien quy tac vi pham', async (_name, from, to, rule) => {
+    renderPage();
+    await screen.findByText('1.200');
+    // Buoc trung gian (chi doi ngay bat dau) co the hop le va duoc gui; chi buoc cuoi cung la sai.
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: from } });
+    const before = dashboardCalls().length;
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: to } });
+    expect(screen.getByRole('alert')).toHaveTextContent(rule);
+    expect(dashboardCalls()).toHaveLength(before);
+    expect(screen.getByText('1.200')).toBeInTheDocument();
+  });
+
+  it('khoang tuy chon hop le (dung 366 ngay) duoc gui va xoa thong bao loi', async () => {
+    renderPage();
+    await screen.findByText('1.200');
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2025-12-29' } });
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2025-12-30' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2025-12-30&to=2026-12-30&granularity=Day'));
+  });
+});
+
+describe('AnalyticsPage: the chi so va tooltip', () => {
+  it('hien 7 the chi so voi gia tri; Conversion_Rate dung dinh dang phan tram 2 chu so', async () => {
+    renderPage();
+    await screen.findByText('1.200');
+    for (const name of ['Visit', 'Unique_Visitor', 'Page_View', 'Car_Detail_View', 'Lead', 'Test_Drive', 'Conversion_Rate']) {
+      expect(screen.getByTestId(`metric-${name}`)).toBeInTheDocument();
+    }
+    expect(within(screen.getByTestId('metric-Conversion_Rate')).getByText('0,83%')).toBeInTheDocument();
+    expect(within(screen.getByTestId('metric-Test_Drive')).getByText('10')).toBeInTheDocument();
+  });
+
+  it('Tab toi bieu tuong thong tin hien tooltip ten + cong thuc, Esc dong lai', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('1.200');
+    const icon = screen.getByRole('button', { name: 'Giải thích chỉ số Conversion_Rate' });
+    expect(icon.tagName).toBe('BUTTON');
+    for (let i = 0; i < 30 && document.activeElement !== icon; i++) await user.tab();
+    expect(icon).toHaveFocus();
+    const tip = await screen.findByRole('tooltip');
+    expect(tip).toHaveTextContent('Conversion_Rate');
+    expect(tip).toHaveTextContent('Tổng Lead ÷ Visit × 100');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+  });
+
+  it('hover cung hien tooltip', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('1.200');
+    await act(async () => {
+      await user.hover(screen.getByRole('button', { name: 'Giải thích chỉ số Visit' }));
+    });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Visit');
+  });
+});
