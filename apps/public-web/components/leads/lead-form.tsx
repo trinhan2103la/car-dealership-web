@@ -359,7 +359,7 @@ export function LeadForm({
           <span>
             Tôi đồng ý để Car Dealership xử lý dữ liệu cá nhân nhằm liên hệ tư
             vấn.{' '}
-            <Link href="/chinh-sach-bao-mat" className="text-primary underline">
+            <Link href="/chinh-sach-quyen-rieng-tu" className="text-primary underline">
               Chính sách bảo mật
             </Link>
           </span>

@@ -65,7 +65,7 @@ describe('SiteFooterView', () => {
   it('không có setting thì vẫn render, không có mục rỗng', () => {
     render(<SiteFooterView settings={EMPTY_SETTINGS} year={2026} />);
     expect(screen.queryByRole('link', { name: /Hotline/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Chính sách bảo mật' })).toHaveAttribute('href', '/chinh-sach-bao-mat');
+    expect(screen.getByRole('link', { name: 'Chính sách quyền riêng tư' })).toHaveAttribute('href', '/chinh-sach-quyen-rieng-tu');
     expect(screen.getByRole('link', { name: 'Tìm showroom gần bạn' })).toHaveAttribute('href', '/showroom');
   });
 });

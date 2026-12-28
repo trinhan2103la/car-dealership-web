@@ -10,6 +10,8 @@ describe('sitemap / robots', () => {
     const urls = (await sitemap()).map((e) => e.url);
     expect(urls).toContain('http://localhost:3001/');
     expect(urls).toContain('http://localhost:3001/showroom');
+    expect(urls).toContain('http://localhost:3001/chinh-sach-quyen-rieng-tu');
+    expect(urls).not.toContain('http://localhost:3001/chinh-sach-bao-mat');
     expect(urls).toContain('http://localhost:3001/xe/toyota/vios');
     expect(urls.every((u) => u.startsWith('http'))).toBe(true);
   });
