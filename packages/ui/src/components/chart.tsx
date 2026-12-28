@@ -42,12 +42,14 @@ const ChartTooltip = RechartsPrimitive.Tooltip;
 const ChartLegend = RechartsPrimitive.Legend;
 
 // Re-export de app khong phai khai bao recharts rieng (pnpm khong cho import goi khong khai bao).
-const { CartesianGrid, Line, LineChart, XAxis, YAxis } = RechartsPrimitive;
+const { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } = RechartsPrimitive;
 
 export {
   ChartContainer,
   ChartTooltip,
   ChartLegend,
+  Area,
+  AreaChart,
   CartesianGrid,
   Line,
   LineChart,

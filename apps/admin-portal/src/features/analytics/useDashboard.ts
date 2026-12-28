@@ -51,7 +51,7 @@ export async function fetchDashboard(
  * Dashboard theo bo loc dang ap dung. Doi bo loc thi giu du lieu cu den khi co du lieu moi (khong nhay ve 0).
  * Khong tu retry: loi hoac qua han hien trang thai loi voi nut "Thu lai" (UI chi hien gia tri khi `isError` = false).
  */
-export function useDashboard(filters: DashboardFilterState) {
+export function useDashboard(filters: DashboardFilterState, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [
       'analytics',
@@ -65,5 +65,6 @@ export function useDashboard(filters: DashboardFilterState) {
     queryFn: ({ signal }) => fetchDashboard(dashboardPath(filters), signal),
     placeholderData: keepPreviousData,
     retry: false,
+    enabled: options.enabled ?? true,
   });
 }

@@ -1,6 +1,5 @@
 import { Button } from '@car-dealership/ui/components/button';
 import { Input } from '@car-dealership/ui/components/input';
-import { Label } from '@car-dealership/ui/components/label';
 import { useState } from 'react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { presetRange } from './dates';
@@ -48,14 +47,16 @@ export function DashboardFilters({
 }) {
   const [draft, setDraft] = useState({ from: value.from, to: value.to });
   const [error, setError] = useState<string | null>(null);
+  const [showCustom, setShowCustom] = useState(value.preset === 'custom');
+  const customOpen = showCustom || value.preset === 'custom';
 
   const applyPreset = (days: (typeof PRESETS)[number]) => {
     const r = presetRange(days, today);
     setDraft(r);
     setError(null);
+    setShowCustom(false);
     onChange({ ...value, preset: days, ...r });
   };
-
   const editRange = (next: { from: string; to: string }) => {
     setDraft(next);
     const check = fetchIfValid(
@@ -68,7 +69,7 @@ export function DashboardFilters({
   return (
     <section
       aria-label="Bộ lọc dashboard"
-      className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border bg-card p-4"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-xl border bg-card p-3"
     >
       <div role="group" aria-label="Khoảng nhanh" className="flex gap-1.5">
         {PRESETS.map((d) => (
@@ -83,77 +84,82 @@ export function DashboardFilters({
             {d} ngày
           </Button>
         ))}
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="an-from">Từ ngày</Label>
-        <Input
-          id="an-from"
-          type="date"
-          max={today}
-          value={draft.from}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'an-range-error' : undefined}
-          onChange={(e) => editRange({ ...draft, from: e.target.value })}
-        />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="an-to">Đến ngày</Label>
-        <Input
-          id="an-to"
-          type="date"
-          max={today}
-          value={draft.to}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'an-range-error' : undefined}
-          onChange={(e) => editRange({ ...draft, to: e.target.value })}
-        />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="an-granularity">Độ chi tiết</Label>
-        <NativeSelect
-          id="an-granularity"
-          value={value.granularity}
-          onChange={(e) =>
-            onChange({ ...value, granularity: e.target.value as Granularity })
-          }
+        <Button
+          type="button"
+          size="sm"
+          variant={customOpen ? 'default' : 'outline'}
+          aria-pressed={customOpen}
+          onClick={() => setShowCustom((v) => !v)}
         >
-          {(Object.keys(GRANULARITY_LABEL) as Granularity[]).map((g) => (
-            <option key={g} value={g}>
-              {GRANULARITY_LABEL[g]}
-            </option>
-          ))}
-        </NativeSelect>
+          Tùy chọn
+        </Button>
       </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="an-showroom">Showroom</Label>
-        <NativeSelect
-          id="an-showroom"
-          value={value.showroomId}
-          onChange={(e) => onChange({ ...value, showroomId: e.target.value })}
-        >
-          <option value="">Tất cả showroom</option>
-          {showroomOptions.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="an-model">Mẫu xe</Label>
-        <NativeSelect
-          id="an-model"
-          value={value.carModelId}
-          onChange={(e) => onChange({ ...value, carModelId: e.target.value })}
-        >
-          <option value="">Tất cả mẫu xe</option>
-          {modelOptions.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
+      <NativeSelect
+        aria-label="Độ chi tiết"
+        className="w-auto"
+        value={value.granularity}
+        onChange={(e) => onChange({ ...value, granularity: e.target.value as Granularity })}
+      >
+        {(Object.keys(GRANULARITY_LABEL) as Granularity[]).map((g) => (
+          <option key={g} value={g}>
+            Theo {GRANULARITY_LABEL[g].toLowerCase()}
+          </option>
+        ))}
+      </NativeSelect>
+      <NativeSelect
+        aria-label="Showroom"
+        className="w-auto"
+        value={value.showroomId}
+        onChange={(e) => onChange({ ...value, showroomId: e.target.value })}
+      >
+        <option value="">Tất cả showroom</option>
+        {showroomOptions.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </NativeSelect>
+      <NativeSelect
+        aria-label="Mẫu xe"
+        className="w-auto"
+        value={value.carModelId}
+        onChange={(e) => onChange({ ...value, carModelId: e.target.value })}
+      >
+        <option value="">Tất cả mẫu xe</option>
+        {modelOptions.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </NativeSelect>
+      {customOpen && (
+        <div className="flex items-center gap-2">
+          <Input
+            type="date"
+            aria-label="Từ ngày"
+            className="w-auto"
+            max={today}
+            value={draft.from}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'an-range-error' : undefined}
+            onChange={(e) => editRange({ ...draft, from: e.target.value })}
+          />
+          <span aria-hidden className="text-muted-foreground">–</span>
+          <Input
+            type="date"
+            aria-label="Đến ngày"
+            className="w-auto"
+            max={today}
+            value={draft.to}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'an-range-error' : undefined}
+            onChange={(e) => editRange({ ...draft, to: e.target.value })}
+          />
+        </div>
+      )}
+      <span className="ml-auto text-[13px] tabular-nums text-muted-foreground" data-testid="applied-range">
+        {formatRangeText(value.from)} - {formatRangeText(value.to)}
+      </span>
       {error && (
         <p
           id="an-range-error"
@@ -165,4 +171,10 @@ export function DashboardFilters({
       )}
     </section>
   );
+}
+
+/** YYYY-MM-DD -> dd/MM/yyyy. */
+function formatRangeText(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return y && m && d ? d + '/' + m + '/' + y : iso;
 }

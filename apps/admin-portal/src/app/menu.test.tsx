@@ -13,17 +13,17 @@ vi.mock('@tanstack/react-router', () => ({
 const labels = (perms: string[]) => visibleMenu(perms).map((i) => i.label);
 
 describe('visibleMenu', () => {
-  it('không quyền → chỉ Trang chủ', () => {
-    expect(labels([])).toEqual(['Trang chủ']);
+  it('không quyền → menu rỗng (Trang chủ chỉ mở bằng logo)', () => {
+    expect(labels([])).toEqual([]);
   });
   it('ContentEditor thấy catalog + settings, không thấy users/audit', () => {
     const l = labels(['Catalog.Edit', 'Catalog.Publish', 'Settings.Manage']);
-    expect(l).toEqual(expect.arrayContaining(['Hãng xe', 'Mẫu xe', 'Cấu hình website']));
+    expect(l).toEqual(expect.arrayContaining(['Thương hiệu', 'Mẫu xe', 'Cấu hình website']));
     expect(l).not.toContain('Người dùng & quyền');
     expect(l).not.toContain('Audit log');
   });
-  it('Leads.View thấy Khách hàng quan tâm và Lịch lái thử', () => {
-    expect(labels(['Leads.View'])).toEqual(['Trang chủ', 'Khách hàng quan tâm', 'Lịch lái thử']);
+  it('Leads.View thấy Lead và Lịch lái thử', () => {
+    expect(labels(['Leads.View'])).toEqual(['Lead', 'Lịch lái thử']);
   });
 });
 

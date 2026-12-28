@@ -53,7 +53,7 @@ describe('luồng đăng nhập', () => {
 
     expect(await screen.findByRole('heading', { name: /Xin chào admin@example.com/ })).toBeInTheDocument();
     const menu = screen.getAllByRole('navigation', { name: /Menu chính/ })[0]!;
-    for (const label of ['Trang chủ', 'Hãng xe', 'Mẫu xe', 'Cấu hình website']) {
+    for (const label of ['Thương hiệu', 'Mẫu xe', 'Cấu hình website']) {
       expect(within(menu).getByText(label)).toBeInTheDocument();
     }
     for (const label of ['Người dùng & quyền', 'Audit log', 'Showroom', 'Audit log']) {

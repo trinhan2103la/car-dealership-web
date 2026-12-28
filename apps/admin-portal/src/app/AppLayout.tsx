@@ -1,8 +1,11 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { ChevronRight, ExternalLink, LogOut, Menu as MenuIcon } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, ExternalLink, LogOut, Menu as MenuIcon, ShieldCheck } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@car-dealership/ui/components/button';
 import { cn } from '@car-dealership/ui/lib/utils';
+import { api, withQuery } from '@/lib/api/client';
+import type { Paged } from '@/lib/api/hooks';
 import { menuItemForPath, visibleMenu } from './menu';
 
 const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
@@ -37,11 +40,22 @@ export function AppLayout({
   const items = visibleMenu(permissions);
   const current = menuItemForPath(pathname);
   const initials = email.slice(0, 2).toUpperCase();
+  const roleLabel = roles.join(', ') || 'Quản trị viên';
+  const hasLeadsBadge = items.some((i) => i.badge === 'newLeads');
+  const newLeads = useQuery({
+    queryKey: ['leads', 'new-count'],
+    queryFn: ({ signal }) =>
+      api.get<Paged<unknown>>(withQuery('/api/admin/leads', { page: 1, pageSize: 1, status: 'New' }), signal),
+    enabled: hasLeadsBadge,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const newLeadCount = newLeads.data?.totalCount ?? 0;
   let lastGroup: string | undefined;
 
   return (
     <div
-      className="grid min-h-svh grid-cols-1 bg-background transition-[grid-template-columns] md:grid-cols-[var(--side)_minmax(0,1fr)]"
+      className="min-h-svh bg-background"
       style={{ '--side': collapsed ? '72px' : '248px' } as React.CSSProperties}
     >
       {drawer && <div className="fixed inset-0 z-40 bg-slate-900/45 md:hidden" onClick={() => setDrawer(false)} aria-hidden />}
@@ -49,16 +63,16 @@ export function AppLayout({
         id="side"
         aria-label="Điều hướng quản trị"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col gap-1 overflow-y-auto bg-[var(--navy)] p-2.5 pt-3.5 text-slate-300 transition-transform md:sticky md:top-0 md:h-svh md:w-auto md:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col gap-1 overflow-y-auto bg-[var(--navy)] p-2.5 pt-3.5 text-slate-300 transition-transform md:w-[var(--side)] md:translate-x-0',
           drawer ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className={cn('flex items-center gap-2.5 px-2 pb-3.5 pt-1.5 font-extrabold text-white', collapsed && 'md:justify-center md:px-0')}>
+        <Link to="/" className={cn('flex items-center gap-2.5 px-2 pb-3.5 pt-1.5 font-extrabold text-white', collapsed && 'md:justify-center md:px-0')}>
           <span className="grid size-8 flex-none place-items-center rounded-[9px] bg-primary">
             <CarGlyph />
           </span>
           <b className={cn('text-base', collapsed && 'md:hidden')}>Dealer Admin</b>
-        </div>
+        </Link>
         <nav aria-label="Menu chính" className="flex flex-col gap-0.5">
           {items.map((item) => {
             const showGroup = item.group && item.group !== lastGroup;
@@ -81,7 +95,18 @@ export function AppLayout({
                   )}
                 >
                   <Icon className="size-5 flex-none" aria-hidden />
-                  <span className={cn(collapsed && 'md:sr-only')}>{item.label}</span>
+                  <span className={cn('flex-1', collapsed && 'md:sr-only')}>{item.label}</span>
+                  {item.badge === 'newLeads' && newLeadCount > 0 && (
+                    <span
+                      className={cn(
+                        'grid min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-5 text-white',
+                        collapsed && 'md:hidden',
+                      )}
+                      aria-label={`${newLeadCount} lead mới`}
+                    >
+                      {newLeadCount > 99 ? '99+' : newLeadCount}
+                    </span>
+                  )}
                 </Link>
               </div>
             );
@@ -91,13 +116,13 @@ export function AppLayout({
         <div className={cn('flex items-center gap-2.5 rounded-[10px] bg-white/[.06] p-2.5 text-white', collapsed && 'md:justify-center md:px-0')}>
           <span className="grid size-[34px] flex-none place-items-center rounded-full bg-blue-500 text-[13px] font-bold">{initials}</span>
           <span className={cn('min-w-0', collapsed && 'md:hidden')}>
-            <b className="block truncate text-[13px]">{email}</b>
-            <small className="block truncate text-xs leading-tight text-slate-400">{roles.join(', ') || 'Quản trị viên'}</small>
+            <b className="block truncate text-[13px]" title={email}>{email}</b>
+            <small className="block truncate text-xs leading-tight text-slate-400">{roleLabel}</small>
           </span>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col transition-[padding] md:pl-[var(--side)]">
         <header className="sticky top-0 z-30 flex h-[60px] items-center gap-3 border-b bg-card px-4 md:px-6">
           <Button
             variant="ghost"
@@ -116,9 +141,19 @@ export function AppLayout({
                 <ChevronRight className="hidden size-4 sm:inline" aria-hidden />
               </>
             )}
-            <b className="truncate text-foreground">{current?.label ?? 'Quản trị'}</b>
+            <b className="truncate text-foreground">{current?.label ?? (pathname === '/' ? 'Trang chủ' : 'Quản trị')}</b>
           </div>
           <div className="ml-auto flex items-center gap-2.5">
+            <span
+              className="hidden items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[13px] text-amber-900 sm:inline-flex"
+              title="Vai trò đang dùng để hiển thị menu và quyền"
+            >
+              <ShieldCheck className="size-4" aria-hidden />
+              <span>
+                Xem như <b>{roleLabel}</b>
+              </span>
+              <ChevronDown className="size-4 opacity-60" aria-hidden />
+            </span>
             {PUBLIC_SITE && (
               <Button asChild variant="outline" size="sm">
                 <a href={PUBLIC_SITE} target="_blank" rel="noreferrer">
