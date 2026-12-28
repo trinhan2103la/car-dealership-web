@@ -1,5 +1,5 @@
 import {
-  CalendarClock, Car, Inbox, LayoutDashboard, ScrollText, Settings, Store, Tag, Users,
+  BarChart3, CalendarClock, Car, Inbox, LayoutDashboard, ScrollText, Settings, Store, Tag, Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -25,6 +25,7 @@ export const menu: readonly MenuItem[] = [
   { to: '/models', label: 'Mẫu xe', icon: Car, group: 'Danh mục xe', permissions: ['Catalog.Edit'], ready: true },
   { to: '/leads', label: 'Khách hàng quan tâm', icon: Inbox, group: 'Bán hàng', permissions: ['Leads.View', 'Leads.Manage'], ready: true },
   { to: '/test-drives', label: 'Lịch lái thử', icon: CalendarClock, group: 'Bán hàng', permissions: ['Leads.View', 'Leads.Manage'], ready: true },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3, group: 'Báo cáo', permissions: ['Analytics.View'], ready: true },
   { to: '/showrooms', label: 'Showroom', icon: Store, group: 'Hệ thống', permissions: ['Showrooms.Manage'], ready: true },
   { to: '/users', label: 'Người dùng & quyền', icon: Users, group: 'Hệ thống', permissions: ['Users.Manage'], ready: true },
   { to: '/settings', label: 'Cấu hình website', icon: Settings, group: 'Hệ thống', permissions: ['Settings.Manage'], ready: true },

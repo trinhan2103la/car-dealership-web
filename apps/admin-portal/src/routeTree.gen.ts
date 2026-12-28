@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedAnalyticsRouteImport } from './routes/_authed/analytics'
 import { Route as AuthedAuditLogRouteImport } from './routes/_authed/audit-log'
 import { Route as AuthedBrandsRouteImport } from './routes/_authed/brands'
 import { Route as AuthedLeadsRouteImport } from './routes/_authed/leads'
@@ -35,6 +36,11 @@ const LoginRoute = LoginRouteImport.update({
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAnalyticsRoute = AuthedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedAuditLogRoute = AuthedAuditLogRouteImport.update({
@@ -91,6 +97,7 @@ const AuthedModelsIdRoute = AuthedModelsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
+  '/analytics': typeof AuthedAnalyticsRoute
   '/audit-log': typeof AuthedAuditLogRoute
   '/brands': typeof AuthedBrandsRoute
   '/leads': typeof AuthedLeadsRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/analytics': typeof AuthedAnalyticsRoute
   '/audit-log': typeof AuthedAuditLogRoute
   '/brands': typeof AuthedBrandsRoute
   '/leads': typeof AuthedLeadsRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authed/analytics': typeof AuthedAnalyticsRoute
   '/_authed/audit-log': typeof AuthedAuditLogRoute
   '/_authed/brands': typeof AuthedBrandsRoute
   '/_authed/leads': typeof AuthedLeadsRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/analytics'
     | '/audit-log'
     | '/brands'
     | '/leads'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/analytics'
     | '/audit-log'
     | '/brands'
     | '/leads'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authed'
     | '/login'
+    | '/_authed/analytics'
     | '/_authed/audit-log'
     | '/_authed/brands'
     | '/_authed/leads'
@@ -204,6 +216,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthedIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/analytics': {
+      id: '/_authed/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthedAnalyticsRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/audit-log': {
@@ -280,6 +299,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedAnalyticsRoute: typeof AuthedAnalyticsRoute
   AuthedAuditLogRoute: typeof AuthedAuditLogRoute
   AuthedBrandsRoute: typeof AuthedBrandsRoute
   AuthedLeadsRoute: typeof AuthedLeadsRoute
@@ -294,6 +314,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAnalyticsRoute: AuthedAnalyticsRoute,
   AuthedAuditLogRoute: AuthedAuditLogRoute,
   AuthedBrandsRoute: AuthedBrandsRoute,
   AuthedLeadsRoute: AuthedLeadsRoute,

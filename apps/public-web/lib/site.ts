@@ -17,7 +17,7 @@ export const MAIN_NAV: readonly NavItem[] = [
   { href: '/lien-he', label: 'Liên hệ' },
 ];
 
-export const LEGAL_NAV: readonly NavItem[] = [{ href: '/chinh-sach-bao-mat', label: 'Chính sách bảo mật' }];
+export const LEGAL_NAV: readonly NavItem[] = [{ href: '/chinh-sach-quyen-rieng-tu', label: 'Chính sách quyền riêng tư' }];
 
 /** Mục đang chọn: trang chủ chỉ khớp đúng "/", các mục khác khớp cả trang con (`/xe/toyota/vios` thuộc "Mẫu xe"). */
 export function isActivePath(pathname: string, href: string): boolean {

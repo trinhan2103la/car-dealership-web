@@ -6,6 +6,7 @@ import { CarCard } from '@/components/catalog/car-card';
 import { Gallery } from '@/components/cars/gallery';
 import { SpecGroups } from '@/components/cars/spec-groups';
 import { VariantList } from '@/components/cars/variant-list';
+import { CarDetailTracker } from '@/components/analytics/CarDetailTracker';
 import { LeadCta } from '@/components/leads/lead-cta';
 import { getCarDetail } from '@/lib/bff/cars';
 import { getHomeCars } from '@/lib/bff/home-cars';
@@ -113,6 +114,7 @@ export default async function CarDetailPage({ params }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <CarDetailTracker carModelId={car.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured) }} />
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
         <Link href="/" className="rounded-sm hover:text-foreground">

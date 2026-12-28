@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Trang riêng tư đổi tên (P7): giữ đường cũ chuyển vĩnh viễn để liên kết đã chia sẻ không chết.
+  async redirects() {
+    return [{ source: '/chinh-sach-bao-mat', destination: '/chinh-sach-quyen-rieng-tu', permanent: true }];
+  },
   // Trình duyệt gọi `/api/*` cùng origin (form liên hệ...), Next chuyển tiếp sang BFF: không CORS, không lộ URL BFF.
   async rewrites() {
     if (!bffInternalUrl) {

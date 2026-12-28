@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
+import { CookieNotice } from '@/components/CookieNotice';
+import { Tracker } from '@/components/analytics/Tracker';
 import { SITE_NAME } from '@/lib/site';
 import './globals.css';
 
@@ -33,7 +35,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="vi" className={beVietnamPro.variable}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        <Tracker />
+        <CookieNotice />
+      </body>
     </html>
   );
 }
