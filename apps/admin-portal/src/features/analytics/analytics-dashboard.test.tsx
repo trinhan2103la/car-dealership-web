@@ -97,7 +97,7 @@ describe('AnalyticsPage: nhan va noi dung', () => {
     await screen.findByTestId('metric-Visit');
     expect(within(screen.getByTestId('metric-Visit')).getByText('Dữ liệu demo')).toBeInTheDocument();
     expect(within(screen.getByTestId('metric-Page_View')).queryByText('Dữ liệu demo')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: /Xu hướng/ })).getByText('Dữ liệu demo')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /Lượt truy cập/ })).getByText('Dữ liệu demo')).toBeInTheDocument();
     const top = screen.getByRole('region', { name: /Top 10/ });
     expect(within(top).getAllByText('Dữ liệu demo').length).toBeGreaterThanOrEqual(2); // tieu de + xe Demo_Data
   });
@@ -119,7 +119,7 @@ describe('AnalyticsPage: nhan va noi dung', () => {
 
   it('thoi diem cap nhat den phut theo gio Viet Nam', async () => {
     renderPage();
-    expect(await screen.findByText(/Cập nhật lúc 11:07 30\/12\/2026/)).toBeInTheDocument();
+    expect(await screen.findByText(/Số liệu cập nhật lần cuối: 11:07 30\/12\/2026/)).toBeInTheDocument();
   });
 
   it('top 10 chi hien toi da 10 mau xe, dung thu tu server tra ve', async () => {
@@ -177,7 +177,7 @@ describe('AnalyticsPage: loi, thu lai, 403', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Thử lại' }));
-    expect(await screen.findByText('1.200')).toBeInTheDocument();
+    expect((await screen.findAllByText('1.200')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -189,7 +189,7 @@ describe('AnalyticsPage: loi, thu lai, 403', () => {
     });
     const user = userEvent.setup();
     renderPage();
-    await screen.findByText('1.200');
+    await screen.findAllByText('1.200');
     await user.click(screen.getByRole('button', { name: '7 ngày' }));
     await screen.findByRole('alert');
     expect(screen.queryByText('1.200')).not.toBeInTheDocument();
