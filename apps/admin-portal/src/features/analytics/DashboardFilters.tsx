@@ -4,8 +4,12 @@ import { Label } from '@car-dealership/ui/components/label';
 import { useState } from 'react';
 import { NativeSelect } from '@/components/ui/native-select';
 import { presetRange } from './dates';
-import { GRANULARITY_LABEL, type DashboardFilterState, type Granularity } from './types';
-import { validateRange } from './validate-range';
+import {
+  GRANULARITY_LABEL,
+  type DashboardFilterState,
+  type Granularity,
+} from './types';
+import { fetchIfValid } from './validate-range';
 
 const PRESETS = [7, 30, 90] as const;
 
@@ -16,7 +20,13 @@ interface Option {
 
 /** Bo loc mac dinh: 30 ngay den het hom nay, theo ngay (Req 20.1). */
 export function defaultFilters(today: string): DashboardFilterState {
-  return { preset: 30, ...presetRange(30, today), granularity: 'Day', showroomId: '', carModelId: '' };
+  return {
+    preset: 30,
+    ...presetRange(30, today),
+    granularity: 'Day',
+    showroomId: '',
+    carModelId: '',
+  };
 }
 
 /**
@@ -48,17 +58,18 @@ export function DashboardFilters({
 
   const editRange = (next: { from: string; to: string }) => {
     setDraft(next);
-    const check = validateRange({ start: next.from, end: next.to, today });
-    if (!check.valid) {
-      setError(check.message);
-      return;
-    }
-    setError(null);
-    onChange({ ...value, preset: 'custom', ...next });
+    const check = fetchIfValid(
+      { start: next.from, end: next.to, today },
+      (range) => onChange({ ...value, preset: 'custom', ...range }),
+    );
+    setError(check.valid ? null : check.message);
   };
 
   return (
-    <section aria-label="Bộ lọc dashboard" className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border bg-card p-4">
+    <section
+      aria-label="Bộ lọc dashboard"
+      className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border bg-card p-4"
+    >
       <div role="group" aria-label="Khoảng nhanh" className="flex gap-1.5">
         {PRESETS.map((d) => (
           <Button
@@ -102,7 +113,9 @@ export function DashboardFilters({
         <NativeSelect
           id="an-granularity"
           value={value.granularity}
-          onChange={(e) => onChange({ ...value, granularity: e.target.value as Granularity })}
+          onChange={(e) =>
+            onChange({ ...value, granularity: e.target.value as Granularity })
+          }
         >
           {(Object.keys(GRANULARITY_LABEL) as Granularity[]).map((g) => (
             <option key={g} value={g}>
@@ -113,7 +126,11 @@ export function DashboardFilters({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="an-showroom">Showroom</Label>
-        <NativeSelect id="an-showroom" value={value.showroomId} onChange={(e) => onChange({ ...value, showroomId: e.target.value })}>
+        <NativeSelect
+          id="an-showroom"
+          value={value.showroomId}
+          onChange={(e) => onChange({ ...value, showroomId: e.target.value })}
+        >
           <option value="">Tất cả showroom</option>
           {showroomOptions.map((o) => (
             <option key={o.value} value={o.value}>
@@ -124,7 +141,11 @@ export function DashboardFilters({
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="an-model">Mẫu xe</Label>
-        <NativeSelect id="an-model" value={value.carModelId} onChange={(e) => onChange({ ...value, carModelId: e.target.value })}>
+        <NativeSelect
+          id="an-model"
+          value={value.carModelId}
+          onChange={(e) => onChange({ ...value, carModelId: e.target.value })}
+        >
           <option value="">Tất cả mẫu xe</option>
           {modelOptions.map((o) => (
             <option key={o.value} value={o.value}>
@@ -134,7 +155,11 @@ export function DashboardFilters({
         </NativeSelect>
       </div>
       {error && (
-        <p id="an-range-error" role="alert" className="basis-full text-sm font-medium text-destructive">
+        <p
+          id="an-range-error"
+          role="alert"
+          className="basis-full text-sm font-medium text-destructive"
+        >
           {error} Dữ liệu đang hiển thị vẫn theo khoảng trước đó.
         </p>
       )}
