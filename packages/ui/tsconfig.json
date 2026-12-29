@@ -9,7 +9,6 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "baseUrl": ".",
     "paths": { "@car-dealership/ui/*": ["./src/*"] }
   },
   "include": ["src"]
