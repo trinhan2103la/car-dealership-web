@@ -1,7 +1,4 @@
-/**
- * Định dạng giá VND (Req 3.5, 3.6). Tự nhóm chữ số bằng dấu chấm thay vì `Intl.NumberFormat('vi-VN')` vì Intl chèn
- * khoảng trắng không ngắt (NBSP) trước `₫` nên không khớp mẫu `458.000.000 ₫`.
- */
+/** Định dạng giá VND (Req 3.5, 3.6): tự nhóm bằng dấu chấm vì `Intl.NumberFormat('vi-VN')` chèn NBSP trước `₫`, không khớp `458.000.000 ₫`. */
 const GROUP = /\B(?=(\d{3})+(?!\d))/g;
 
 /** `458000000` → `458.000.000 ₫`. */

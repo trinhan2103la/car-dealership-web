@@ -31,9 +31,8 @@ function shouldShow(): boolean {
 }
 
 /**
- * Thông báo cookie đo lường lần đầu truy cập (Req 18.10). Đã đóng thì lưu `localStorage` và không hiện lại.
- * Dùng `useSyncExternalStore` với snapshot server = ẩn: HTML server và lần render hydrate đầu giống nhau (không
- * hydration mismatch), `localStorage` chỉ được đọc ở client; thông báo hiện ngay sau hydrate.
+ * Thông báo cookie đo lường lần đầu (Req 18.10); đã đóng thì lưu `localStorage`.
+ * `useSyncExternalStore` với snapshot server = ẩn để tránh hydration mismatch.
  */
 export function CookieNotice() {
   const visible = useSyncExternalStore(subscribe, shouldShow, () => false);

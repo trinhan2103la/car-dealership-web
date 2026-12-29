@@ -5,8 +5,8 @@ import { Car } from 'lucide-react';
 import type { CarImage } from '@/lib/car-image';
 
 /**
- * Ảnh xe trong khung có tỉ lệ cố định do cha đặt (không CLS). Không có ảnh hoặc ảnh lỗi tải thì hiện ảnh giữ chỗ cùng khung
- * (Req 2.3, 6.13). Core đã tạo sẵn 3 kích thước webp nên dùng `<img>` + `srcSet`, không cần trình tối ưu ảnh của Next.
+ * Ảnh xe trong khung tỉ lệ cố định (không CLS); không có ảnh hoặc lỗi tải thì hiện ảnh giữ chỗ (Req 2.3, 6.13).
+ * Dùng `<img>` + `srcSet` vì Core đã tạo sẵn 3 kích thước webp.
  */
 export function VehicleImage({
   image,

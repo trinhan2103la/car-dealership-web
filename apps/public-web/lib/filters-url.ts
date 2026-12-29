@@ -1,7 +1,6 @@
 /**
- * Trạng thái bộ lọc danh sách xe ↔ query string của `/xe` (Req 2.14–2.16). Hàm thuần, dùng chung cho Server Component
- * (đọc `searchParams`) và Client Component (cập nhật URL). Tham số sai bị bỏ về mặc định; mảng được sắp xếp và bỏ trùng để
- * một trạng thái luôn có đúng một URL.
+ * Trạng thái bộ lọc ↔ query string của `/xe` (Req 2.14–2.16); hàm thuần dùng chung cho server và client.
+ * Tham số sai về mặc định; mảng được sắp xếp và bỏ trùng để mỗi trạng thái có đúng một URL.
  */
 export const SORT_KEYS = ['newest', 'price_asc', 'price_desc', 'name_asc'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];

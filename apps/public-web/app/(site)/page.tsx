@@ -13,10 +13,7 @@ export const metadata: Metadata = {
   description: 'Danh mục mẫu xe từ nhiều thương hiệu, giá tham khảo minh bạch và hệ thống showroom gần bạn.',
 };
 
-/**
- * Trang chủ (Req 1). Mỗi khu là một Server Component tự lấy dữ liệu (cache theo tag, dedupe bằng React `cache`),
- * bọc Suspense để khu nào về trước hiện trước khi BFF còn cold start. Khu không có dữ liệu thì tự ẩn.
- */
+/** Trang chủ (Req 1): mỗi khu là Server Component tự lấy dữ liệu, bọc Suspense; khu không có dữ liệu thì tự ẩn. */
 export default function Home() {
   return (
     <>

@@ -21,9 +21,8 @@ export const RANGE_MESSAGE: Record<RangeRule, string> = {
 };
 
 /**
- * Kiem tra khoang tuy chon (Req 20.4, 20.13): hop le khi va chi khi `start <= end <= today` va khoang
- * khong qua 366 ngay tinh ca hai bien. Ngay dang `YYYY-MM-DD`; `today` la hom nay theo gio Viet Nam.
- * Khi vi pham, tra ve dung quy tac dau tien bi pha (thu tu: dinh dang, start > end, end > today, qua dai).
+ * Kiểm tra khoảng tùy chọn (Req 20.4, 20.13): hợp lệ khi `start <= end <= today` và không quá 366 ngày tính cả hai biên.
+ * Ngày dạng `YYYY-MM-DD`, `today` theo giờ Việt Nam; vi phạm thì trả quy tắc đầu tiên bị phá.
  */
 export function validateRange(input: {
   start: string;

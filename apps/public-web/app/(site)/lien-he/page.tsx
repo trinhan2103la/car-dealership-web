@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 const card = 'flex flex-col gap-2 rounded-2xl border bg-card p-6 outline-none transition-colors hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 /**
- * Trang liên hệ (Req 22): hotline và địa chỉ lấy từ Website_Setting công khai, link tới danh sách showroom.
- * Form liên hệ (Lead) thuộc P6: khi `FEATURE_LEADS=false` chỉ có nhãn "Sắp ra mắt", không có route form.
+ * Trang liên hệ (Req 22): hotline/địa chỉ từ Website_Setting, link tới showroom.
+ * Form Lead thuộc P6: khi `FEATURE_LEADS=false` chỉ có nhãn "Sắp ra mắt".
  */
 export default async function ContactPage() {
   const [settings, showrooms] = await Promise.all([getPublicSettings(), getPublicShowrooms()]);

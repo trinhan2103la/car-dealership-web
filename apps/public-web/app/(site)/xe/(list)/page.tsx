@@ -23,12 +23,8 @@ export async function generateMetadata({ searchParams }: PageProps<'/xe'>): Prom
 }
 
 /**
- * Danh sách xe (Req 2). Lần tải đầu render ở server cho SEO và hiện ngay: đọc `searchParams`, gọi BFF (cache 60 s +
- * tag `catalog`), đặt kết quả vào cache TanStack Query rồi truyền xuống bằng `HydrationBoundary`. Sau đó mọi thay đổi
- * lọc/sắp xếp/trang chạy ở client (`CarListBrowser`), không render lại trang ở server.
- *
- * BFF lỗi lúc render server thì không đặt gì vào cache: client tự gọi lại (có retry) và hiện "Đang tải…" thay vì lỗi ngay,
- * vì lỗi thường do BFF đang cold start. Tham số sai (400) cũng để client gọi lại và hiện "Đặt lại bộ lọc".
+ * Danh sách xe (Req 2): server render lần đầu (BFF cache 60 s + tag `catalog`), đặt vào cache TanStack Query và truyền qua `HydrationBoundary`.
+ * BFF lỗi thì không đặt gì: client tự gọi lại (retry); tham số sai (400) hiện "Đặt lại bộ lọc".
  */
 export default async function CarListPage({ searchParams }: PageProps<'/xe'>) {
   const state = parseFilters(await searchParams);

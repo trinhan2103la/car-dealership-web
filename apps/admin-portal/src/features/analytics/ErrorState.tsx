@@ -8,8 +8,8 @@ export function isForbidden(error: unknown): boolean {
 }
 
 /**
- * Trang thai loi cua dashboard (Req 20.2, 20.14): khong hien gia tri do dang hay 0. 403 -> khong co quyen (khong co
- * nut thu lai vi thu lai khong giup); loi khac va qua 10 giay -> nut "Thu lai".
+ * Trạng thái lỗi dashboard (Req 20.2, 20.14): không hiện giá trị đo đạc hay 0.
+ * 403 → không có quyền (không có nút thử lại); lỗi khác hoặc quá 10 giây → nút "Thử lại".
  */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   if (isForbidden(error)) {

@@ -6,10 +6,7 @@ import { imageAlt } from '@/lib/car-detail-view';
 import type { PublicImage } from '@/lib/public-catalog';
 import { VehicleImage } from './vehicle-image';
 
-/**
- * Thư viện ảnh (Req 3.2): cover đứng đầu và tải ngay (LCP), các ảnh còn lại lazy. Thumbnail là nút bấm thật nên dùng được
- * bằng bàn phím. Không có ảnh thì hiện khung giữ chỗ cùng tỉ lệ.
- */
+/** Thư viện ảnh (Req 3.2): cover tải ngay (LCP), ảnh còn lại lazy; thumbnail là nút thật nên dùng được bằng bàn phím. */
 export function Gallery({
   carId,
   brandName,

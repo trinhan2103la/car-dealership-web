@@ -37,8 +37,8 @@ export interface BrandOption {
 }
 
 /**
- * Mọi thay đổi bộ lọc đi qua đây: tính URL mới bằng `withChange` (về trang 1) rồi `history.replaceState`. Next đồng bộ
- * `useSearchParams` mà không render lại trang ở server; danh sách tự lấy lại ở client (TanStack Query). Không giữ state riêng.
+ * Mọi thay đổi bộ lọc đi qua đây: tính URL mới bằng `withChange` (về trang 1) rồi `history.replaceState`.
+ * Danh sách tự lấy lại ở client; không giữ state riêng.
  */
 function useApply(state: FilterState) {
   const apply = (patch: Partial<FilterState>) => navigateUrl(carListHref(withChange(state, patch)), 'replace');
@@ -185,8 +185,8 @@ export function FilterPanel({ brands, state, idPrefix }: { brands: readonly Bran
 }
 
 /**
- * Ô tìm kiếm: gõ xong 300 ms mới cập nhật URL để không gọi BFF theo từng phím (Req 2.8). Ô nhập có state riêng để
- * không bị dựng lại (mất focus) khi chính nó đổi URL; chỉ đồng bộ theo URL khi từ khóa đổi từ nơi khác (bỏ chip, xóa lọc).
+ * Ô tìm kiếm: debounce 300 ms trước khi cập nhật URL (Req 2.8). Ô nhập có state riêng để không mất focus;
+ * chỉ đồng bộ theo URL khi từ khóa đổi từ nơi khác (bỏ chip, xóa lọc).
  */
 export function SearchBox({ state }: { state: FilterState }) {
   const { apply } = useApply(state);

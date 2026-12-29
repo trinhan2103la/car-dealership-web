@@ -5,7 +5,7 @@ import { SiteHeader } from './site-header';
 export const MAIN_CONTENT_ID = 'main-content';
 
 /**
- * Khung trang chung: skip link, header, `<main>`, footer. Dùng ở `(site)/layout.tsx` và ở `app/not-found.tsx`
+ * Khung trang chung (skip link, header, `<main>`, footer), dùng ở `(site)/layout.tsx` và `app/not-found.tsx`
  * (not-found gốc chỉ nằm trong root layout nên phải tự gắn khung).
  */
 export function SiteChrome({ children }: { children: ReactNode }) {

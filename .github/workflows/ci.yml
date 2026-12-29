@@ -22,8 +22,7 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      # Turborepo điều phối task theo đồ thị phụ thuộc (turbo.json). Package không có script nào thì turbo bỏ qua,
-      # nên không cần điều kiện hashFiles như trước. Cache cục bộ trong job; muốn cache xuyên lần chạy thì bật Remote Cache.
+      # Turborepo chạy task theo đồ thị phụ thuộc (turbo.json); package không có script thì bị bỏ qua.
       - name: Typecheck, lint, test, build
         run: pnpm turbo run typecheck lint test build
 

@@ -20,8 +20,8 @@ const item =
   'inline-flex size-10 items-center justify-center rounded-md border text-sm font-medium tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 /**
- * Phân trang bằng link thật (giữ nguyên bộ lọc, sắp xếp; không JS vẫn dùng được). Có JS: đổi URL tại chỗ (thêm mục
- * lịch sử để nút Back về trang trước), cuộn lên đầu; rê chuột/focus vào link thì gọi `onPrefetch` để tải trước trang đó.
+ * Phân trang bằng link thật (không JS vẫn dùng được); có JS thì đổi URL tại chỗ, cuộn lên đầu,
+ * và gọi `onPrefetch` khi rê chuột/focus vào link.
  */
 export function Pagination({
   state,

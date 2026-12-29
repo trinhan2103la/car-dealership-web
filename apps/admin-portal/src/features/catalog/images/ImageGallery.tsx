@@ -21,8 +21,8 @@ const TOOL =
   'size-7 rounded-md border bg-white/90 p-0 shadow-xs hover:bg-white';
 
 /**
- * Lưới ảnh theo thiết kế: kéo thả HOẶC nút Lên/Xuống (dùng được bằng bàn phím), chọn đúng một ảnh cover, sửa alt, xóa có
- * xác nhận. Thứ tự và cover chỉ gửi khi bấm "Lưu thứ tự" (PUT .../images/order).
+ * Lưới ảnh: kéo thả hoặc nút Lên/Xuống (dùng được bằng bàn phím), một ảnh cover, sửa alt, xóa có xác nhận.
+ * Thứ tự và cover chỉ gửi khi bấm "Lưu thứ tự" (PUT .../images/order).
  */
 export function ImageGallery({
   carModelId,

@@ -5,10 +5,7 @@ import { parsePublicCarList, type PublicCarList } from '@/lib/public-catalog';
 /** Quá thời gian này (BFF đang cold start) thì coi là lỗi kết nối; `retry` mặc định thử lại tối đa 2 lần. */
 export const CAR_LIST_CLIENT_TIMEOUT_MS = 20_000;
 
-/**
- * Lỗi lấy danh sách xe ở client. `invalid`: BFF trả 400 (tham số URL sai), thử lại vô ích nên `retryable = false`;
- * `error`: mạng, timeout, 5xx hoặc body không đúng dạng.
- */
+/** Lỗi lấy danh sách xe ở client: `invalid` = BFF trả 400 (thử lại vô ích, `retryable = false`); `error` = mạng, timeout, 5xx hoặc body sai dạng. */
 export class CarListError extends Error {
   readonly kind: 'invalid' | 'error';
   readonly retryable: boolean;
@@ -29,10 +26,7 @@ function withTimeout(signal: AbortSignal | undefined): AbortSignal {
   return signal && typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : (signal ?? timeout);
 }
 
-/**
- * Gọi `/api/public/cars` cùng origin: `next.config.ts` rewrite `/api/*` sang BFF, nên không có CORS và không lộ URL BFF.
- * Chỉ chạy ở trình duyệt; lần render đầu dùng dữ liệu server đã lấy (HydrationBoundary).
- */
+/** Gọi `/api/public/cars` cùng origin (`next.config.ts` rewrite `/api/*` sang BFF: không CORS, không lộ URL BFF); chỉ chạy ở trình duyệt. */
 export async function fetchCarList(bffQuery: string, signal?: AbortSignal): Promise<PublicCarList> {
   let response: Response;
   try {

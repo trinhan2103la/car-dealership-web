@@ -7,10 +7,7 @@ import type { PublicCar } from '@/lib/public-catalog';
 /** Tỉ lệ cố định (16/10) cho khung ảnh nên không có CLS dù ảnh tải chậm hoặc chưa có. */
 const IMAGE_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw';
 
-/**
- * Thẻ xe dùng ở trang chủ và danh sách `/xe`. Cả thẻ là một link tới trang chi tiết.
- * `imageBase` truyền từ Server Component cha (xem `imageBaseUrl()`); thiếu thì hiện ảnh giữ chỗ.
- */
+/** Thẻ xe cho trang chủ và `/xe`, cả thẻ là link tới chi tiết; `imageBase` từ Server Component cha, thiếu thì hiện ảnh giữ chỗ. */
 export function CarCard({ car, imageBase }: { car: PublicCar; imageBase?: string | null }) {
   // Thẻ xe rộng tối đa ~700 px CSS: bản md (960 px) đủ nét cả trên màn DPR 2–3, không cần lg.
   const image = carImage(imageBase, car.id, car.coverStorageKey, { maxSize: 'md' });

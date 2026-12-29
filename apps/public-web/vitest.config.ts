@@ -2,8 +2,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-// Unit + component test. Vitest KHÔNG render được async Server Component: tách phần hiển thị thành component
-// đồng bộ nhận props để test ở đây; luồng fetch thật kiểm bằng Playwright (tests/e2e).
+// Vitest không render được async Server Component: test phần hiển thị đồng bộ; luồng fetch kiểm bằng Playwright (tests/e2e).
 export default defineConfig({
   plugins: [react()],
   resolve: {

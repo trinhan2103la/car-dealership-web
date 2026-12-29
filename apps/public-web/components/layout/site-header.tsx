@@ -16,8 +16,8 @@ export async function SiteHeader() {
 }
 
 /**
- * Phần hiển thị (đồng bộ, nhận props) để test được bằng Vitest.
- * Sticky, nền trong suốt nhẹ + blur; chiều cao cố định h-16 nên không cần bù padding (sticky không đè nội dung).
+ * Phần hiển thị đồng bộ (nhận props) để test được bằng Vitest.
+ * Sticky, nền trong suốt + blur; cao cố định h-16 nên không cần bù padding.
  */
 export function SiteHeaderView({ settings }: { settings: PublicSettings }) {
   return (

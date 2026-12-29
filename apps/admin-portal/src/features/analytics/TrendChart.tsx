@@ -49,10 +49,7 @@ export function bucketLabel(
   return `${fmt(b.start, DMY)} - ${fmt(b.end, DMY)}`;
 }
 
-/**
- * Bieu do theo ky (Recharts qua shadcn chart) kem bang du lieu thay the cho trinh doc man hinh (Req 20.1, A11y):
- * bieu do an voi cong nghe ho tro (`aria-hidden`), bang `sr-only` co day du so lieu tung ky.
- */
+/** Biểu đồ theo kỳ (Recharts) kèm bảng thay thế cho trình đọc màn hình (Req 20.1): biểu đồ `aria-hidden`, bảng `sr-only`. */
 export function TrendChart({
   series,
   granularity,

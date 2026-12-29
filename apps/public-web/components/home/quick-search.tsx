@@ -25,10 +25,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
   );
 }
 
-/**
- * Tìm nhanh: form GET sang `/xe?brand=&min=&max=`. Không cần JavaScript, trạng thái lọc nằm trên URL (Req 2).
- * Chưa có thương hiệu (BFF cold start) thì ẩn ô thương hiệu, người dùng vẫn lọc được theo giá.
- */
+/** Tìm nhanh: form GET sang `/xe?brand=&min=&max=`, không cần JS; chưa có thương hiệu thì ẩn ô thương hiệu. */
 export function QuickSearch({ brands }: { brands: readonly PublicBrand[] }) {
   return (
     <form

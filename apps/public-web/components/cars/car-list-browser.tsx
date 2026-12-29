@@ -13,12 +13,8 @@ import { activeFilterCount, parseFilters, type FilterState } from '@/lib/filters
 import { CarListError, carListQueryOptions } from '@/lib/queries/car-list';
 
 /**
- * Phần tương tác của `/xe` (Req 2). URL là nguồn sự thật duy nhất: đọc `useSearchParams` → `parseFilters`, cùng hàm mà
- * Server Component dùng nên HTML server và lần render hydrate khớp nhau. Đổi lọc/sắp xếp/trang chỉ đổi URL bằng History
- * API; TanStack Query lấy dữ liệu theo khóa của URL đó:
- * - lần đầu: dữ liệu server đã prefetch (HydrationBoundary ở `page.tsx`), không gọi lại;
- * - đổi bộ lọc: giữ kết quả cũ (mờ đi) tới khi có kết quả mới, không nháy trang trắng;
- * - quay lại bộ lọc đã xem trong 60 s: hiện ngay từ cache.
+ * Phần tương tác của `/xe` (Req 2): URL là nguồn sự thật, `parseFilters` dùng chung với Server Component để hydrate khớp.
+ * Đổi lọc chỉ đổi URL (History API); TanStack Query giữ kết quả cũ tới khi có mới và dùng cache trong 60 s.
  */
 export function CarListBrowser({ brands, imageBase }: { brands: readonly BrandOption[]; imageBase: string | null }) {
   const searchParams = useSearchParams();

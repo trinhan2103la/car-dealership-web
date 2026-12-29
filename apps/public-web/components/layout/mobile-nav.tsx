@@ -20,10 +20,7 @@ interface MobileNavProps {
   hotline?: string;
 }
 
-/**
- * Menu mobile (< md) bằng Sheet của shadcn (Radix Dialog): khóa focus trong panel, Esc để đóng, trả focus về nút mở.
- * Đóng khi chọn một mục để sau khi điều hướng không còn panel che trang mới.
- */
+/** Menu mobile (< md) bằng Sheet của shadcn (Radix Dialog); đóng khi chọn một mục để panel không che trang mới. */
 export function MobileNav({ hotline }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 

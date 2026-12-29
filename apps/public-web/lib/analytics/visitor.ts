@@ -31,10 +31,7 @@ function randomUuidV4(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/**
- * Đọc `cdp_vid`; chưa có hoặc sai định dạng thì tạo mới và ghi cookie 365 ngày (`SameSite=Lax`, `Secure` khi HTTPS).
- * Chỉ gọi ở trình duyệt (trong effect/handler), không bao giờ khi SSR. Trả `undefined` nếu trình duyệt chặn cookie.
- */
+/** Đọc `cdp_vid`; chưa có hoặc sai định dạng thì tạo mới, ghi cookie 365 ngày. Chỉ gọi ở trình duyệt; trả `undefined` nếu cookie bị chặn. */
 export function getOrCreateVisitorId(): string | undefined {
   try {
     const existing = readCookie(VISITOR_COOKIE);

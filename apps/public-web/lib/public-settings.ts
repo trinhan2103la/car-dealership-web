@@ -1,7 +1,4 @@
-/**
- * Website_Setting công khai (Req 16.9) như BFF `GET /api/public/settings` trả về. Khóa chưa đặt thì VẮNG MẶT.
- * Hàm parse thuần (không fetch) để dùng chung cho server và test.
- */
+/** Website_Setting công khai (Req 16.9) từ BFF `GET /api/public/settings`; khóa chưa đặt thì VẮNG MẶT. Parse thuần (không fetch). */
 export interface SiteBanner {
   imageUrl: string;
   title?: string;

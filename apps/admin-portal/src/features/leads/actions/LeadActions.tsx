@@ -47,8 +47,8 @@ export function ActionError({ error, onReload }: { error: unknown; onReload: () 
   );
 }
 /**
- * Nút chuyển trạng thái Consultation/ShowroomContact (Req 12.1–12.7): chỉ hiện đích trong `allowedTargets`; Closed/Spam mở ô
- * lý do 5–500 ký tự. Gửi `concurrencyStamp` để 409 khi người khác đã đổi.
+ * Nút chuyển trạng thái lead (Req 12.1–12.7): chỉ hiện đích trong `allowedTargets`; Closed/Spam mở ô lý do 5–500 ký tự.
+ * Gửi `concurrencyStamp` để 409 khi người khác đã đổi.
  */
 export function LeadTransitionActions({ lead, onReload }: { lead: LeadDetail; onReload: () => void }) {
   const id = useId();

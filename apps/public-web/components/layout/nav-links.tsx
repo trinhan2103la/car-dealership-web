@@ -13,10 +13,7 @@ interface NavLinksProps {
   onNavigate?: () => void;
 }
 
-/**
- * Điều hướng chính. Client Component duy nhất của header desktop, vì cần `usePathname` để đánh dấu mục đang chọn
- * (`aria-current="page"`, không chỉ dựa vào màu).
- */
+/** Điều hướng chính; Client Component vì cần `usePathname` để đánh dấu mục đang chọn (`aria-current="page"`). */
 export function NavLinks({ items, orientation = 'horizontal', onNavigate }: NavLinksProps) {
   const pathname = usePathname();
 

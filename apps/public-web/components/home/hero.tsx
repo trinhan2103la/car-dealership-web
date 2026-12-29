@@ -4,10 +4,7 @@ import { getPublicSettings } from '@/lib/bff/settings';
 import { getPublicShowrooms } from '@/lib/bff/showrooms';
 import { QuickSearch } from './quick-search';
 
-/**
- * Khu đầu trang (Req 1.1, 1.10). Banner lấy từ Website_Setting; chưa cấu hình thì chỉ còn khối chữ, không để khung trống.
- * Số liệu lấy từ dữ liệu thật; số nào bằng 0 hoặc chưa tải được thì không hiển thị.
- */
+/** Khu đầu trang (Req 1.1, 1.10): banner từ Website_Setting (chưa có thì chỉ còn khối chữ); số liệu bằng 0 hoặc chưa tải được thì ẩn. */
 export async function Hero() {
   const [settings, brands, showrooms] = await Promise.all([getPublicSettings(), getPublicBrands(), getPublicShowrooms()]);
   const banner = settings.banners[0];

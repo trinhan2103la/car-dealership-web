@@ -2,10 +2,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@car-dealership/ui/comp
 import { Info } from 'lucide-react';
 import type { MetricDefinition } from './metrics';
 
-/**
- * Bieu tuong thong tin canh ten chi so (Req 20.3). La `button` nen focus duoc bang Tab; Radix Tooltip mo khi hover va
- * khi focus, dong bang Esc, va gan `aria-describedby` tu dong (WAI-ARIA tooltip pattern).
- */
+/** Biểu tượng thông tin cạnh tên chỉ số (Req 20.3): là `button` nên focus được bằng Tab, Radix Tooltip mở khi hover/focus, đóng bằng Esc. */
 export function MetricInfo({ metric }: { metric: Pick<MetricDefinition, 'name' | 'formula'> }) {
   return (
     <Tooltip>

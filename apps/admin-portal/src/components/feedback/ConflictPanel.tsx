@@ -1,10 +1,7 @@
 import { Button } from '@car-dealership/ui/components/button';
 import { Alert } from '@/components/ui/alert';
 
-/**
- * Màn hình xung đột 409: người khác đã sửa bản ghi trong lúc bạn nhập. Giữ nguyên những gì đang nhập; người dùng chọn
- * tải bản mới nhất (bỏ thay đổi của mình) hoặc sao chép thay đổi của mình ra clipboard để dán lại sau khi tải.
- */
+/** Màn xung đột 409: giữ nguyên nội dung đang nhập; chọn tải bản mới nhất hoặc sao chép thay đổi của mình ra clipboard. */
 export function ConflictPanel({
   onReload,
   onCopy,

@@ -11,10 +11,7 @@ interface ErrorPageProps {
   retry: () => void;
 }
 
-/**
- * Lỗi không lường trước trong một trang. Không hiện `error.message` (có thể lộ chi tiết nội bộ);
- * chỉ log ở console trình duyệt, server đã log bản đầy đủ.
- */
+/** Lỗi không lường trước: không hiện `error.message` (có thể lộ chi tiết nội bộ), chỉ log ở console. */
 export default function ErrorPage({ error, retry }: ErrorPageProps) {
   useEffect(() => {
     console.error(error);

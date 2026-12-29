@@ -23,8 +23,7 @@ function direction(diff: number): Delta['direction'] {
   return diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
 }
 
-/** % thay doi theo so dem. Ky truoc bang 0 hoac thieu so lieu thi khong the tinh -> 
-ull (khong hien dong chenh lech). */
+/** % thay đổi theo số đếm; kỳ trước bằng 0 hoặc thiếu số liệu thì trả null (không hiện dòng chênh lệch). */
 export function countDelta(current: number | null | undefined, previous: number | null | undefined): Delta | null {
   if (current == null || previous == null || previous === 0) return null;
   const pct = ((current - previous) / previous) * 100;

@@ -13,10 +13,7 @@ function shouldRetry(failureCount: number, error: unknown): boolean {
   return failureCount < 2;
 }
 
-/**
- * Mặc định chung cho Public_Website. `staleTime` 60 s khớp ISR/revalidate 60 s phía server: dữ liệu server truyền
- * xuống (HydrationBoundary) không bị gọi lại ngay khi hydrate, và quay lại một bộ lọc vừa xem thì hiện ngay.
- */
+/** Mặc định chung: `staleTime` 60 s khớp ISR 60 s phía server nên dữ liệu hydrate không bị gọi lại ngay. */
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {

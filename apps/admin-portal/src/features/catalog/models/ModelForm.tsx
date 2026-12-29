@@ -51,10 +51,7 @@ function toValues(m?: CarModel): ModelFormValues {
 
 const Req = () => <span className="text-destructive">*</span>;
 
-/**
- * Tab "Thông tin chung" của CarModel (theo thiết kế: thẻ "Thông tin cơ bản", lưới 2 cột, savebar dính đáy).
- * Gửi `concurrencyStamp`; 409 xung đột → ConflictPanel, giữ nguyên nội dung đang nhập.
- */
+/** Tab "Thông tin chung" của CarModel. Gửi `concurrencyStamp`; 409 → ConflictPanel, giữ nguyên nội dung đang nhập. */
 export function ModelForm({
   model,
   brands,
@@ -80,7 +77,7 @@ export function ModelForm({
     form.reset(toValues(model));
     setConflict(false);
     setFormError(undefined);
-    // Chỉ nạp lại khi bản ghi đổi (id/concurrencyStamp), không phải mỗi lần refetch trả object mới.
+    // Chỉ nạp lại khi id/concurrencyStamp đổi, không phải mỗi lần refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model?.id, model?.concurrencyStamp, form]);
 

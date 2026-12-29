@@ -1,6 +1,6 @@
 /**
- * Trạng thái bảng lưu trên URL (page, pageSize, q, sort, bộ lọc). Hàm thuần để test được; `useTableState` nối với router.
- * Giá trị ngoài cho phép (pageSize lạ, page < 1, q quá dài, lọc ngoài danh sách) → về mặc định, không báo lỗi.
+ * Trạng thái bảng lưu trên URL (page, pageSize, q, sort, lọc); hàm thuần, `useTableState` nối với router.
+ * Giá trị không hợp lệ → về mặc định, không báo lỗi.
  */
 export const DEFAULT_PAGE_SIZES = [10, 20, 50, 100] as const;
 export const MAX_QUERY_LENGTH = 100;

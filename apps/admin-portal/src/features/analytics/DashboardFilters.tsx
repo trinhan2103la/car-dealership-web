@@ -29,8 +29,8 @@ export function defaultFilters(today: string): DashboardFilterState {
 }
 
 /**
- * Bo loc dashboard (Req 20.1, 20.4, 20.13). Khoang tuy chon sai (start > end, > 366 ngay, end > hom nay) thi KHONG goi
- * `onChange`: bo loc dang ap dung va du lieu dang hien giu nguyen, chi hien quy tac bi vi pham.
+ * Bộ lọc dashboard (Req 20.1, 20.4, 20.13). Khoảng tùy chọn sai thì KHÔNG gọi `onChange`:
+ * giữ bộ lọc và dữ liệu đang hiện, chỉ hiện quy tắc bị vi phạm.
  */
 export function DashboardFilters({
   value,

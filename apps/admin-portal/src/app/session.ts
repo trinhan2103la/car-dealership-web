@@ -8,8 +8,8 @@ interface Nav {
 }
 
 /**
- * Mọi 401 ở request dữ liệu (phiên bị thu hồi, refresh thất bại) → xóa token + cache, chuyển `/login?returnTo=…&expired=1`.
- * Bỏ qua khi đang ở /login (đăng nhập sai cũng là 401) và chỉ chạy một lần cho nhiều request 401 đồng thời.
+ * Mọi 401 ở request dữ liệu → xóa token + cache, chuyển `/login?returnTo=…&expired=1`.
+ * Bỏ qua khi đang ở /login, và chỉ chạy một lần cho nhiều 401 đồng thời.
  */
 export function createUnauthorizedHandler(
   queryClient: QueryClient,

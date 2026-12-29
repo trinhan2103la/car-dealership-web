@@ -34,10 +34,7 @@ interface UrlLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'hr
   scrollToTop?: boolean;
 }
 
-/**
- * Link chỉ đổi query string của trang hiện tại (lọc, phân trang). Vẫn là `<a href>` thật: không có JS, mở tab mới hay
- * bot đều đi theo URL bình thường và nhận HTML render ở server. Có JS thì chỉ đổi URL, dữ liệu do client tự lấy.
- */
+/** Link chỉ đổi query string (lọc, phân trang); vẫn là `<a href>` thật để không JS, mở tab mới hay bot đều nhận HTML server. */
 export function UrlLink({ href, mode = 'push', scrollToTop = false, onClick, ...rest }: UrlLinkProps) {
   return (
     <a

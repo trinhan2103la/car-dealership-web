@@ -4,8 +4,8 @@ import { NextResponse } from 'next/server';
 import { revalidateSecret } from '@/lib/server-env';
 
 /**
- * BFF gọi route này sau mỗi mutation thành công (ADR-010). Chỉ các tag nội bộ được phép; secret so sánh hằng thời gian.
- * Rewrite `/api/*` → BFF trong `next.config.ts` là `afterFiles` nên không che route này (có test).
+ * BFF gọi sau mỗi mutation (ADR-010): chỉ nhận tag nội bộ, so secret hằng thời gian.
+ * Rewrite `/api/*` trong `next.config.ts` là `afterFiles` nên không che route này (có test).
  */
 export const ALLOWED_TAGS = ['settings', 'showrooms', 'catalog'] as const;
 

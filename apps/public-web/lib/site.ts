@@ -1,7 +1,4 @@
-/**
- * Cấu hình tĩnh của Public_Website: tên hiển thị và điều hướng chính.
- * Nội dung chỉnh được (logo, hotline, địa chỉ, mạng xã hội...) KHÔNG nằm ở đây mà đến từ Website_Setting qua BFF.
- */
+/** Cấu hình tĩnh: tên hiển thị và điều hướng chính; logo, hotline, địa chỉ... đến từ Website_Setting qua BFF. */
 export const SITE_NAME = 'Car Dealership';
 
 export interface NavItem {

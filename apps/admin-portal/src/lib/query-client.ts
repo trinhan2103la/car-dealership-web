@@ -4,10 +4,7 @@ import { ApiError } from './api-error';
 /** 408 (timeout) và 429 (quá tải, có Retry-After) là lỗi tạm thời; 4xx khác gọi lại vẫn ra cùng kết quả. */
 const TRANSIENT_4XX = new Set([408, 429]);
 
-/**
- * Thử lại tối đa 2 lần cho lỗi mạng (`status` 0), 5xx, 408 và 429. Không thử lại 4xx khác (400 validation, 401 phiên hết,
- * 403 thiếu quyền, 404, 409 xung đột): lặp lại chỉ làm chậm thông báo lỗi và gọi thừa Core_API.
- */
+/** Thử lại tối đa 2 lần cho lỗi mạng (`status` 0), 5xx, 408, 429; không thử lại các 4xx khác vì chỉ làm chậm báo lỗi. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (failureCount >= 2) {
     return false;
@@ -27,11 +24,7 @@ export function retryDelay(attempt: number, error: unknown): number {
   return Math.min(1000 * 2 ** attempt, 8000);
 }
 
-/**
- * Mặc định chung cho Admin_Portal. `staleTime` 30 s: chuyển qua lại giữa các màn không gọi lại BFF liên tục, nhưng dữ
- * liệu quản trị vẫn mới (quay lại tab thì làm mới). Mutation không bao giờ tự thử lại (không chắc idempotent).
- * Query riêng vẫn ghi đè được (ví dụ `meQueryOptions` không thử lại 401).
- */
+/** Mặc định chung: `staleTime` 30 s; mutation không tự thử lại (không chắc idempotent); query riêng ghi đè được. */
 export function makeQueryClient(onUnauthorized?: () => void): QueryClient {
   const handle = (error: unknown) => {
     if (error instanceof ApiError && error.status === 401) onUnauthorized?.();
