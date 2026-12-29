@@ -7,9 +7,8 @@ import { bffBaseUrl } from '@/lib/server-env';
 const SETTINGS_TIMEOUT_MS = 5_000;
 
 /**
- * Website_Setting công khai cho layout. Cache 60 s + tag `settings` (BFF gọi revalidate tag này sau khi lưu, ADR-010).
- * `cache()` để header và footer trong cùng một request chỉ gọi BFF một lần.
- * Lỗi mạng, timeout, HTTP lỗi hoặc thiếu cấu hình đều trả {@link EMPTY_SETTINGS}: layout không bao giờ làm hỏng trang.
+ * Website_Setting công khai: cache 60 s + tag `settings` (ADR-010); `cache()` để header/footer chung một request chỉ gọi BFF một lần.
+ * Mọi lỗi hoặc thiếu cấu hình trả {@link EMPTY_SETTINGS}.
  */
 export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
   const base = bffBaseUrl();

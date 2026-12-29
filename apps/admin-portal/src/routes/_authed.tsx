@@ -4,10 +4,7 @@ import { ApiError } from '@/lib/api';
 import { meQueryOptions } from '@/lib/auth';
 import { ensureAccessToken } from '@/lib/auth-client';
 
-/**
- * Layout route bảo vệ. Vào lần đầu / sau F5: chưa có access token trong bộ nhớ → refresh bằng cookie.
- * Không lấy được token, hoặc /me trả 401 (phiên bị thu hồi) → /login?returnTo=<đường dẫn hiện tại>.
- */
+/** Layout route bảo vệ: chưa có token → refresh bằng cookie; không lấy được token hoặc /me trả 401 → /login?returnTo=…. */
 export const Route = createFileRoute('/_authed')({
   beforeLoad: async ({ context, location }) => {
     const toLogin = () =>

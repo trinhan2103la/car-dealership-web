@@ -38,10 +38,7 @@ export interface LeadDialogButtonProps {
   size?: 'default' | 'sm' | 'lg';
   className?: string;
 }
-/**
- * Nút mở hộp thoại Lead (thiết kế `public.js`: một hộp thoại, chọn 1 trong 3 loại). Mỗi lần mở là một form mới; trong lúc mở,
- * đổi loại vẫn giữ dữ liệu đã nhập của loại đó.
- */
+/** Nút mở hộp thoại Lead (một hộp thoại, chọn 1 trong 3 loại); mỗi lần mở là form mới, đổi loại vẫn giữ dữ liệu của loại đó. */
 export function LeadDialogButton({ label, kind, car, showroomId, variant = 'default', size = 'default', className }: LeadDialogButtonProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<LeadKind>(kind);

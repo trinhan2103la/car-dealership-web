@@ -35,9 +35,8 @@ export interface LeadFormProps {
 const inputClass =
   'h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-destructive';
 /**
- * Form Lead dùng chung cho 3 loại (Req 5.3, 5.9, 5.11, 5.14–5.16): lỗi tiếng Việt cạnh trường qua `aria-describedby`, ô đồng ý
- * mặc định chưa tích, honeypot `website` ẩn khỏi người dùng và trình đọc màn hình, nút gửi khóa khi đang chờ, giữ nguyên dữ
- * liệu khi lỗi, thành công hiện mã tham chiếu. Gửi từ trình duyệt qua rewrite `/api/*` để BFF giới hạn theo IP của khách.
+ * Form Lead dùng chung cho 3 loại (Req 5.3, 5.9, 5.11, 5.14–5.16): lỗi tiếng Việt qua `aria-describedby`, ô đồng ý mặc định chưa tích, honeypot `website` ẩn.
+ * Gửi qua rewrite `/api/*` để BFF giới hạn theo IP của khách.
  */
 export function LeadForm({
   kind,

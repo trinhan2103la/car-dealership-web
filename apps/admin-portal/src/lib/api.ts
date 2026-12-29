@@ -5,9 +5,8 @@ import { tokenStore } from './token-store';
 export { ApiError, type ProblemDetails } from './api-error';
 
 /**
- * Gọi BFF cùng origin (/api/*). Mọi lỗi được đổi thành ApiError mang ProblemDetails (RFC 9457) của BFF.
- * Gắn `Authorization: Bearer <access token>` khi có. Gặp 401 `TokenExpired` → refresh MỘT lần (single-flight,
- * dùng chung giữa các request) rồi gửi lại; refresh thất bại → ApiError 401 (route sẽ chuyển về /login).
+ * Gọi BFF cùng origin (/api/*); lỗi đổi thành ApiError mang ProblemDetails (RFC 9457). Gắn Bearer khi có.
+ * 401 `TokenExpired` → refresh MỘT lần (single-flight) rồi gửi lại; refresh thất bại → ApiError 401.
  */
 export interface ApiFetchOptions extends RequestInit {
   /** Mặc định true: gắn access token. */
@@ -49,8 +48,7 @@ export async function apiFetch<T>(
       tokenStore.clear();
       throw error;
     }
-    // Access token hết hạn: refresh (dùng chung với request khác đang chờ) rồi thử lại đúng một lần.
-    // Truyền token vừa bị từ chối để không "dùng lại" chính nó khi đồng hồ máy lệch so với server.
+    // Refresh một lần rồi thử lại; truyền token vừa bị từ chối để không dùng lại nó khi đồng hồ máy lệch.
     if (!(await refreshAccessToken(sentToken))) throw error;
     response = await send(path, init);
   }

@@ -31,10 +31,7 @@ const getSnapshot = (): Date => (current ??= new Date());
 /** Server và lần render hydrate dùng giá trị này: HTML tĩnh (ISR) không chứa giờ của lúc build, không lệch hydrate. */
 const getServerSnapshot = (): undefined => undefined;
 
-/**
- * Thời điểm hiện tại cho phần giao diện phụ thuộc giờ (trạng thái mở cửa), cập nhật mỗi phút. `undefined` ở server và
- * lúc hydrate. `fixed` dùng cho test (giờ cố định).
- */
+/** Thời điểm hiện tại cho giao diện phụ thuộc giờ, cập nhật mỗi phút; `undefined` ở server và lúc hydrate; `fixed` dùng cho test. */
 export function useNow(fixed?: Date): Date | undefined {
   const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return fixed ?? now;

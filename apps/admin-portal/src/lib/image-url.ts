@@ -1,7 +1,4 @@
-/**
- * URL ảnh xe công khai: `{base}/{carModelId không gạch}/{storageKey}-{sm|md|lg}.webp` (cùng quy ước Public_Website).
- * `VITE_IMAGE_BASE_URL` là URL gốc của bucket; thiếu thì trả `undefined` và UI hiện khung giữ chỗ.
- */
+/** URL ảnh xe công khai: `{base}/{carModelId không gạch}/{storageKey}-{sm|md|lg}.webp`; thiếu `VITE_IMAGE_BASE_URL` thì trả `undefined`. */
 export type ImageSize = 'sm' | 'md' | 'lg';
 const SAFE = /^[A-Za-z0-9]+$/;
 

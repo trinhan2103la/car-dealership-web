@@ -23,9 +23,8 @@ import { absoluteUrl } from '@/lib/site-url';
 type Props = PageProps<'/xe/[brandSlug]/[modelSlug]'>;
 
 /**
- * ISR theo yêu cầu: không dựng sẵn trang nào lúc build (tránh build phụ thuộc BFF đang ngủ), lượt xem đầu tiên của mỗi
- * xe render rồi được cache như trang tĩnh; làm mới theo `revalidate` 60 s của các lượt gọi BFF và theo tag `catalog`.
- * Không trả `[]` thì Next coi route là động và render lại ở mọi lượt xem.
+ * ISR theo yêu cầu: không dựng sẵn trang lúc build (tránh phụ thuộc BFF đang ngủ); làm mới theo `revalidate` 60 s và tag `catalog`.
+ * `generateStaticParams` phải trả `[]`, nếu không Next coi route là động.
  */
 export async function generateStaticParams(): Promise<{ brandSlug: string; modelSlug: string }[]> {
   return [];
@@ -76,8 +75,7 @@ export default async function CarDetailPage({ params }: Props) {
     throw new Error('Không tải được thông tin xe');
   }
   if (result.kind === 'redirect') {
-    // Slug cũ → 308 một bước sang Slug hiện tại (Req 3.9; 308 thay 301 để trang được cache tĩnh, Google xử lý như 301).
-    // Trang ISR không đọc query string nên đích redirect không mang theo query.
+    // Slug cũ → 308 sang slug hiện tại (Req 3.9; 308 để trang cache tĩnh); không mang theo query vì ISR không đọc query.
     permanentRedirect(result.path);
   }
 

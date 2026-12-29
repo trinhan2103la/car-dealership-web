@@ -3,10 +3,7 @@ import { ensureAccessToken } from '../auth-client';
 import { networkError } from '../api-error';
 import { tokenStore } from '../token-store';
 
-/**
- * POST multipart có tiến trình (fetch chưa có upload progress). Dùng Bearer như `apiFetch`; làm mới token trước khi gửi.
- * Lỗi → `ApiError` (ProblemDetails của BFF).
- */
+/** POST multipart có tiến trình (fetch chưa có upload progress); dùng Bearer như `apiFetch`, lỗi → `ApiError`. */
 export async function uploadForm<T>(
   path: string,
   form: FormData,

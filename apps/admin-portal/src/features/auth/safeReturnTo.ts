@@ -1,7 +1,6 @@
 /**
- * Chỉ nhận path nội bộ bắt đầu bằng "/" và KHÔNG bắt đầu bằng "//" (chặn open redirect). Từ chối thêm mọi giá trị có
- * "\" (một số trình duyệt coi "\" như "/"), ký tự điều khiển hoặc khoảng trắng đầu, và chính trang /login.
- * Giá trị không hợp lệ → "/" (trang mặc định).
+ * Chỉ nhận path nội bộ bắt đầu bằng "/", không "//" (chặn open redirect); không hợp lệ → "/".
+ * Từ chối thêm "\" (một số trình duyệt coi như "/"), ký tự điều khiển/khoảng trắng đầu và trang /login.
  */
 export function safeReturnTo(value: unknown): string {
   if (typeof value !== 'string') return '/';

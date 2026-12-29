@@ -48,16 +48,15 @@ export interface DataTableProps<T> {
   emptyMessage?: string;
   getRowId?: (row: T) => string;
   toolbar?: ReactNode;
-  /** Hàng mở rộng ngay dưới một dòng (ví dụ chi tiết thay đổi); trả 
-ull để không hiện. Nên là một <TableRow>. */
+  /** Hàng mở rộng ngay dưới một dòng; trả null để không hiện. Nên là một <TableRow>. */
   renderSubRow?: (row: T) => ReactNode;
 }
 
 const SEARCH_DEBOUNCE_MS = 300;
 
 /**
- * Bảng dùng chung: phân trang, tìm kiếm, sắp xếp và lọc ở SERVER (TanStack Table chế độ manual). Mọi trạng thái nằm
- * ở `state` (thường là URL, xem `useTableState`); component chỉ phát `dispatch`.
+ * Bảng dùng chung: phân trang, tìm kiếm, sắp xếp, lọc ở SERVER (TanStack Table manual).
+ * State thường nằm trên URL (`useTableState`); component chỉ phát `dispatch`.
  */
 export function DataTable<T>({
   caption,

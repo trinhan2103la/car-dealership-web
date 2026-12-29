@@ -1,7 +1,6 @@
 /**
- * Access token CHỈ nằm trong bộ nhớ của tab (không localStorage/sessionStorage: XSS đọc được và tồn tại mãi).
- * F5 làm mất token → app gọi /refresh (cookie HttpOnly) để lấy lại.
- * `expiresAt` tính theo đồng hồ MÁY NÀY từ `expiresIn` server trả, không so `exp` trong token (tránh lệch giờ).
+ * Access token CHỈ nằm trong bộ nhớ tab (không localStorage: XSS đọc được); F5 mất token → gọi /refresh.
+ * `expiresAt` tính theo đồng hồ máy này từ `expiresIn`, không so `exp` trong token (tránh lệch giờ).
  */
 export interface StoredToken {
   accessToken: string;

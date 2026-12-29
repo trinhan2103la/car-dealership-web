@@ -22,10 +22,7 @@ function SpecTable({ caption, rows }: { caption: string; rows: { name: string; v
   );
 }
 
-/**
- * Thông số kỹ thuật theo phiên bản (chọn bằng ô chọn có nhãn). Nhóm Extra_Spec không có mục nào thì không render (Req 3.4):
- * parse đã loại, ở đây kiểm lại để component an toàn khi dùng riêng.
- */
+/** Thông số kỹ thuật theo phiên bản; nhóm Extra_Spec rỗng thì không render (Req 3.4), kiểm lại ở đây để dùng riêng cũng an toàn. */
 export function SpecGroups({ variants }: { variants: readonly PublicVariant[] }) {
   const [selected, setSelected] = useState(variants[0]?.id);
   const variant = variants.find((v) => v.id === selected) ?? variants[0];

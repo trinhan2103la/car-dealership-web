@@ -10,10 +10,7 @@ export function normalizeFieldKey(key: string): string {
     .join('.');
 }
 
-/**
- * Đổ lỗi theo trường của ProblemDetails (400, 409 trùng có `field`) vào react-hook-form.
- * Trả về thông báo chung cho phần không gán được vào trường nào (để hiện ở đầu form), hoặc `undefined`.
- */
+/** Đổ lỗi theo trường của ProblemDetails vào react-hook-form; trả thông báo chung cho phần không gán được, hoặc `undefined`. */
 export function applyFieldErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,

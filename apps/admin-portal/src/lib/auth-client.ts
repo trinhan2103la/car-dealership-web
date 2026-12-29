@@ -2,13 +2,8 @@ import { networkError, toApiError } from './api-error';
 import { tokenStore, type StoredToken } from './token-store';
 
 /**
- * Vòng đời access token ở Admin_Portal.
- * - login / logout / refresh gọi BFF; refresh token là cookie HttpOnly, JS không bao giờ thấy.
- * - Single-flight: mọi lời gọi refresh đồng thời trong MỘT tab dùng chung một Promise.
- * - Nhiều tab: Web Locks (`cdp-refresh`) để mỗi lúc chỉ một tab gọi /refresh; tab khác nhận token qua BroadcastChannel
- *   (`cdp-auth`). Server còn grace 20 s làm lưới an toàn khi trình duyệt không có Web Locks.
- * - Làm mới chủ động: trước khi hết hạn 60 s, và ngay khi tab hiện lại (mở khóa màn hình, quay lại tab) — timer bị trình
- *   duyệt làm chậm khi tab ẩn nên không tin một mình timer.
+ * Vòng đời access token: single-flight trong tab; nhiều tab dùng Web Locks (`cdp-refresh`) + BroadcastChannel (`cdp-auth`).
+ * Làm mới trước hạn 60 s và khi tab hiện lại (timer bị chậm khi tab ẩn); server có grace 20 s khi thiếu Web Locks.
  */
 export interface AdminUser {
   userId: string;
@@ -110,8 +105,7 @@ async function refreshUnderLock(
   rejectedToken?: string,
 ): Promise<StoredToken | null> {
   const run = async (): Promise<StoredToken | null> => {
-    // Trong lúc chờ khóa, tab khác có thể đã refresh và gửi token qua BroadcastChannel. Chỉ dùng lại token hiện có khi
-    // nó KHÔNG phải token server vừa từ chối (server nói hết hạn thì tin server, kể cả khi đồng hồ máy nói còn hạn).
+    // Chờ khóa xong tab khác có thể đã refresh; chỉ dùng lại token hiện có nếu nó KHÔNG phải token server vừa từ chối.
     const current = tokenStore.get();
     if (
       current &&
@@ -131,8 +125,8 @@ async function refreshUnderLock(
 }
 
 /**
- * Lấy access token mới bằng cookie refresh. Null = phiên đã hết (hết hạn, bị thu hồi, đăng xuất ở tab khác) → /login.
- * Ném ApiError nếu lỗi mạng / 5xx (giữ nguyên trạng thái, không đăng xuất oan khi BFF chập chờn).
+ * Lấy access token mới bằng cookie refresh; null = phiên đã hết → /login.
+ * Ném ApiError khi lỗi mạng/5xx để không đăng xuất oan lúc BFF chập chờn.
  */
 export function refreshAccessToken(
   rejectedToken?: string,

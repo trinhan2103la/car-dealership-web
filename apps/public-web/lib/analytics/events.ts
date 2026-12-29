@@ -1,6 +1,6 @@
 import { getOrCreateVisitorId } from './visitor';
 
-/** Điểm nhận sự kiện: cùng origin, Next rewrite `/api/*` sang BFF (BFF task 8.4: batch ≤ 10, luôn 202). */
+/** Điểm nhận sự kiện: cùng origin, Next rewrite `/api/*` sang BFF (BFF nhận batch ≤ 10, luôn 202). */
 export const EVENTS_ENDPOINT = '/api/public/events';
 export const SEND_TIMEOUT_MS = 5000;
 
@@ -8,8 +8,8 @@ export type AnalyticsEventType = 'page_view' | 'car_detail_view';
 export type DeviceType = 'mobile' | 'tablet' | 'desktop';
 
 /**
- * Hợp đồng gửi lên BFF: `{ events: AnalyticsEventInput[] }`. Không có IP, User-Agent hay dữ liệu cá nhân (Req 18.6):
- * chỉ id ẩn danh, đường dẫn đã bỏ query/fragment, domain nguồn, loại thiết bị, giờ phía client (ISO 8601 UTC).
+ * Hợp đồng gửi lên BFF: `{ events: AnalyticsEventInput[] }`, không có IP, User-Agent hay dữ liệu cá nhân (Req 18.6):
+ * chỉ id ẩn danh, đường dẫn bỏ query/fragment, domain nguồn, loại thiết bị, giờ client (ISO 8601 UTC).
  */
 export interface AnalyticsEventInput {
   type: AnalyticsEventType;
@@ -57,10 +57,7 @@ export function resetDocumentState(): void {
   firstViewOfDocument = true;
 }
 
-/**
- * Gửi một lô sự kiện, không chờ: không retry, nuốt mọi lỗi, tự hủy sau 5 giây (Req 18.9).
- * `keepalive` để request không bị hủy khi người dùng rời trang.
- */
+/** Gửi một lô sự kiện, không chờ: không retry, nuốt lỗi, tự hủy sau 5 giây (Req 18.9); `keepalive` để không bị hủy khi rời trang. */
 export function sendEvents(events: AnalyticsEventInput[]): void {
   try {
     const controller = new AbortController();

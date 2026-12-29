@@ -4,10 +4,8 @@ import {
 } from 'lucide-react';
 
 /**
- * Menu và bảng `route → permission` của Admin_Portal. Server vẫn là nơi quyết định cuối; menu và `RequirePermission`
- * chỉ để người dùng không thấy/không mở được màn hình mình không có quyền.
- * `permissions` là "một trong" (any-of); bỏ trống = mọi người dùng đã đăng nhập.
- * `ready: false` = route chưa có (làm ở phase sau), chưa đưa vào menu.
+ * Menu và bảng `route → permission`; server vẫn quyết định cuối, đây chỉ để ẩn/chặn màn không có quyền.
+ * `permissions` là any-of, bỏ trống = mọi người dùng đã đăng nhập; `ready: false` = route chưa có.
  */
 export interface MenuItem {
   to: string;

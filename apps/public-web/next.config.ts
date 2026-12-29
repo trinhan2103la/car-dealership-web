@@ -16,8 +16,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Header bảo mật (Req 21.1): chỉ cho chính site nhúng trang (frame-ancestors 'self'), chặn đoán MIME,
-  // Referrer không lộ đường dẫn khi sang origin khác. HSTS do Vercel đặt sẵn trên domain HTTPS.
+  // Header bảo mật (Req 21.1); HSTS do Vercel đặt sẵn trên domain HTTPS.
   async headers() {
     return [
       {

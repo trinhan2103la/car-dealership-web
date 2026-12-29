@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Nội dung minh hoạ theo mock thiết kế. Văn bản pháp lý chính thức do doanh nghiệp cung cấp; khi có thì thay nội dung và
- * cập nhật ngày, phiên bản (phiên bản này lưu cùng Lead, Req 5.8). Mô tả đo lường phải khớp hành vi thật (Req 18, 19.10).
+ * Nội dung minh hoạ theo mock; văn bản pháp lý chính thức do doanh nghiệp cung cấp (phiên bản lưu cùng Lead, Req 5.8).
+ * Mô tả đo lường phải khớp hành vi thật (Req 18, 19.10).
  */
 export default function PrivacyPage() {
   return (

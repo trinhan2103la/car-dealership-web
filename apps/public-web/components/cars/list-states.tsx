@@ -41,10 +41,7 @@ export function PageOutOfRange({ state, totalPages }: { state: FilterState; tota
   );
 }
 
-/**
- * Lỗi kết nối: "Thử lại" (gọi lại dữ liệu ở client). Tham số URL không hợp lệ: "Đặt lại bộ lọc". Cả hai giữ nguyên
- * query string trên URL (Req 2.19).
- */
+/** Lỗi kết nối → "Thử lại"; tham số URL không hợp lệ → "Đặt lại bộ lọc"; cả hai giữ query string (Req 2.19). */
 export function ErrorState({ kind, onRetry }: { kind: 'error' | 'invalid'; onRetry?: () => void }) {
   return (
     <StateBox
@@ -70,10 +67,7 @@ export function ErrorState({ kind, onRetry }: { kind: 'error' | 'invalid'; onRet
   );
 }
 
-/**
- * Chưa có dữ liệu (lần đầu, server chưa lấy được vì BFF đang cold start): khung giữ chỗ cùng kích thước thẻ xe để không
- * nhảy bố cục, kèm thông báo cho trình đọc màn hình.
- */
+/** Khung giữ chỗ cùng kích thước thẻ xe khi chưa có dữ liệu (BFF cold start), kèm thông báo cho trình đọc màn hình. */
 export function ResultsLoading() {
   return (
     <div className="mt-4">

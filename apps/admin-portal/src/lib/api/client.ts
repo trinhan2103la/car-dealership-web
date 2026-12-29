@@ -3,9 +3,8 @@ import { apiFetch } from '../api';
 export { ApiError, apiFetch, type ApiFetchOptions } from '../api';
 
 /**
- * Admin_Portal xác thực bằng access token Bearer trong bộ nhớ (xem `auth-client.ts`) nên request ghi không cần CSRF
- * token: trình duyệt không tự gắn Bearer vào request chéo trang. Refresh/logout (cookie) được BFF bảo vệ bằng
- * `OriginGuard`. `credentials: 'same-origin'` do `apiFetch` đặt.
+ * Xác thực bằng Bearer trong bộ nhớ nên request ghi không cần CSRF token (trình duyệt không tự gắn Bearer chéo trang).
+ * Refresh/logout dùng cookie nên BFF chặn bằng `OriginGuard`.
  */
 const json = (body: unknown) => (body === undefined ? undefined : JSON.stringify(body));
 

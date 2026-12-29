@@ -4,10 +4,7 @@ import { Button } from '@car-dealership/ui/components/button';
 import { getPublicSettings } from '@/lib/bff/settings';
 import { formatPhoneDisplay, telHref } from '@/lib/phone';
 
-/**
- * Kêu gọi hành động cuối trang. Nút "Nhận tư vấn" / "Đăng ký lái thử" (form Lead) thêm ở P6 khi `FEATURE_LEADS` bật;
- * tới lúc đó dùng hotline (nếu có) và link tới danh sách showroom.
- */
+/** Kêu gọi hành động cuối trang; nút form Lead thêm ở P6 khi `FEATURE_LEADS` bật, tới lúc đó dùng hotline và link showroom. */
 export async function CtaBand() {
   const { hotline } = await getPublicSettings();
   return (

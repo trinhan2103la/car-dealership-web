@@ -1,7 +1,4 @@
-/**
- * Dữ liệu catalog công khai như BFF `/api/public/home-cars` và `/api/public/brands` trả về (DTO của Core_API).
- * Hàm parse thuần (không fetch) để dùng chung cho server và test; dữ liệu ngoài là `unknown`, bỏ mọi thứ sai kiểu.
- */
+/** Dữ liệu catalog công khai từ BFF `/api/public/home-cars` và `/api/public/brands`; parse thuần, dữ liệu ngoài là `unknown`, bỏ mọi thứ sai kiểu. */
 export interface PublicBrand {
   id: string;
   name: string;

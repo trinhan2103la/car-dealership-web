@@ -5,8 +5,8 @@ import { DAYS, formatHours, isOpenNow, vietnamNow } from '@/lib/showroom-view';
 import { useNow } from '@/lib/use-now';
 
 /**
- * Nhãn "Đang mở cửa" / "Đã đóng cửa" tính theo giờ của trình duyệt (quy về UTC+7), không theo giờ lúc server render:
- * trang showroom là trang tĩnh (ISR) nên giờ của server có thể đã cũ. Trước khi có giờ thì không hiện nhãn.
+ * Nhãn "Đang mở cửa" / "Đã đóng cửa" tính theo giờ trình duyệt (UTC+7) vì trang showroom là ISR, giờ server có thể đã cũ;
+ * chưa có giờ thì không hiện nhãn.
  */
 export function OpenBadge({ hours, now }: { hours: readonly DayHours[]; now?: Date }) {
   const current = useNow(now);

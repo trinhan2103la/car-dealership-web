@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import nextConfig from '../../next.config';
 
-/** Ngày 239 (Req 21.1): header bảo mật của Public_Website khai báo trong next.config.ts. */
+/** Req 21.1: header bảo mật của Public_Website khai báo trong next.config.ts. */
 describe('header bảo mật của Public_Website', () => {
   it('mọi đường dẫn có frame-ancestors self, nosniff và Referrer-Policy an toàn', async () => {
     const rules = await nextConfig.headers!();

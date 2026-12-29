@@ -1,8 +1,5 @@
 import { z } from 'zod';
-/**
- * Luật kiểm form Lead ở trình duyệt, cùng luật với BFF `leads-public` (Req 5.14). BFF và Core_API kiểm lại; luật ở đây chỉ để
- * báo lỗi sớm bằng tiếng Việt cạnh trường. Thông điệp theo thiết kế (car-dealership-design/assets/public.js).
- */
+/** Luật kiểm form Lead ở trình duyệt, cùng luật với BFF `leads-public` (Req 5.14); chỉ để báo lỗi sớm cạnh trường, BFF và Core_API kiểm lại. */
 export type LeadKind = 'consultation' | 'test-drive' | 'showroom-contact';
 export const LEAD_KIND_LABELS: Record<LeadKind, string> = {
   consultation: 'Yêu cầu tư vấn',
@@ -37,10 +34,7 @@ export interface OpeningDay {
   close?: string;
 }
 const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-/**
- * Thời điểm lái thử hợp lệ: từ 24 giờ đến 60 ngày sau `now`, và (nếu biết giờ mở cửa) nằm trong giờ mở cửa của ngày đó
- * theo giờ Việt Nam (UTC+7 cố định), gồm cả hai biên. Core_API kiểm lại.
- */
+/** Thời điểm lái thử hợp lệ: từ 24 giờ đến 60 ngày sau `now`, và nằm trong giờ mở cửa (nếu biết) theo giờ Việt Nam (UTC+7), gồm cả hai biên. */
 export function isPreferredAtAllowed(iso: string, now: Date, hours?: readonly OpeningDay[]): boolean {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return false;
@@ -86,10 +80,7 @@ const base = z.object({
     .refine((v) => v === '' || z.email().safeParse(v).success, MESSAGES.email),
   consent: z.literal(true, { error: MESSAGES.consent }),
 });
-/**
- * Kiểm giá trị form theo loại. Trả lỗi theo trường (rỗng = hợp lệ). `context` cho phép kiểm thời điểm lái thử theo đồng hồ
- * và giờ mở cửa của showroom đã chọn.
- */
+/** Kiểm giá trị form theo loại, trả lỗi theo trường (rỗng = hợp lệ); `context` để kiểm thời điểm lái thử. */
 export function validateLead(
   kind: LeadKind,
   values: LeadFormValues,

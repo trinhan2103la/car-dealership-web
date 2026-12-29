@@ -1,7 +1,4 @@
-﻿/**
- * Showroom công khai như BFF `GET /api/public/showrooms` trả về (Core: Showroom Active, sắp theo tên; Req 1.7, 4.1).
- * Hàm parse thuần (không fetch) để dùng chung cho server và test. Dữ liệu ngoài là `unknown`: bỏ mọi thứ sai kiểu.
- */
+﻿/** Showroom công khai từ BFF `GET /api/public/showrooms` (Req 1.7, 4.1); parse thuần, dữ liệu ngoài là `unknown`, bỏ mọi thứ sai kiểu. */
 export interface DayHours {
   day: string;
   closed: boolean;

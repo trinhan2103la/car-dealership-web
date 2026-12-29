@@ -14,8 +14,8 @@ import { violatedRules } from './publishRules';
 const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
 
 /**
- * Xuất bản / ẩn / lưu trữ CarModel và từng phiên bản. 422 → checklist liệt kê MỌI quy tắc vi phạm. "Xem trước" mở
- * trang chi tiết Public_Website khi đã Published, ngược lại hiện bản xem trước nội bộ ngay trong màn hình.
+ * Xuất bản / ẩn / lưu trữ CarModel và từng phiên bản; 422 → checklist mọi quy tắc vi phạm.
+ * "Xem trước" mở trang Public_Website khi đã Published, ngược lại hiện bản xem trước nội bộ.
  */
 export function PublishPanel({ model, brandSlug }: { model: CarModel; brandSlug?: string }) {
   const { data: me } = useSuspenseQuery(meQueryOptions);

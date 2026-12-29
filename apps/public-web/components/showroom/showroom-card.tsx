@@ -9,10 +9,7 @@ import { HoursTable, OpenBadge } from './open-status';
 const link =
   'rounded-sm underline-offset-4 hover:underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
-/**
- * Server Component (giữ `LeadCta` đọc cờ build ở server). Phần phụ thuộc giờ (`OpenBadge`, `HoursTable`) là client:
- * tính theo giờ trình duyệt sau khi hydrate. `now` chỉ dùng trong test để cố định giờ.
- */
+/** Server Component (để `LeadCta` đọc cờ build); `OpenBadge`, `HoursTable` là client tính theo giờ trình duyệt. `now` chỉ dùng trong test. */
 export function ShowroomCard({ showroom, now }: { showroom: PublicShowroom; now?: Date }) {
   const directions = directionsUrl(showroom);
 

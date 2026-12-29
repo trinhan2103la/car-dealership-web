@@ -12,8 +12,7 @@ const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
 const COLLAPSE_KEY = 'admin.sideCollapsed';
 
 /**
- * Khung chung của các màn đã đăng nhập, theo thiết kế: sidebar navy có nhóm + icon (thu gọn được), topbar có breadcrumb,
- * vùng nội dung tối đa 1480 px. Dưới 768 px sidebar thành ngăn kéo mở bằng nút menu.
+ * Khung chung của các màn đã đăng nhập: sidebar thu gọn được, topbar có breadcrumb, nội dung tối đa 1480 px; dưới 768 px sidebar thành ngăn kéo.
  * `min-w-0` ở cột nội dung giữ bảng rộng cuộn trong vùng nội dung, không làm cả trang cuộn ngang.
  */
 export function AppLayout({

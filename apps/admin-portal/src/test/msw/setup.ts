@@ -4,10 +4,7 @@ import { server } from './server';
 const ORIGIN = 'http://localhost';
 const realFetch = globalThis.fetch;
 
-/**
- * Node `fetch` không nhận URL tương đối (Admin_Portal gọi `/api/...` cùng origin). Gắn origin giả để MSW bắt được.
- * Gọi `installMsw()` ở đầu file test luồng.
- */
+/** Node `fetch` không nhận URL tương đối nên gắn origin giả để MSW bắt được; gọi `installMsw()` ở đầu file test. */
 export function installMsw() {
   beforeAll(() => {
     vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>

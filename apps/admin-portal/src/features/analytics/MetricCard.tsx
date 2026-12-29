@@ -15,7 +15,7 @@ export function DemoBadge() {
   );
 }
 
-/** Chenh lech so voi ky truoc: 	ext da dinh dang (vd +8,2%), direction quyet dinh mau va mui ten. */
+/** Chenh lech so voi ky truoc: text đã định dạng (vd +8,2%), direction quyết định màu và mũi tên. */
 export interface Delta {
   text: string;
   direction: 'up' | 'down' | 'flat';

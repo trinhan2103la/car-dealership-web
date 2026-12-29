@@ -17,8 +17,8 @@ interface Item {
 }
 
 /**
- * Khu thả ảnh theo thiết kế (viền nét đứt, kéo thả hoặc bấm chọn). Kiểm sớm loại/kích thước ở client rồi gửi lần lượt
- * từng ảnh qua BFF (BFF xử lý sang WebP 3 kích thước); file lỗi bị từ chối riêng kèm lý do, file hợp lệ vẫn được nhận.
+ * Khu thả ảnh: kiểm loại/kích thước ở client rồi gửi lần lượt từng ảnh qua BFF (BFF xử lý sang WebP).
+ * File lỗi bị từ chối riêng kèm lý do, file hợp lệ vẫn được nhận.
  */
 export function ImageUploader({
   carModelId,

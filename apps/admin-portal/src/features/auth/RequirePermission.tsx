@@ -4,10 +4,7 @@ import { hasAnyPermission } from '@/app/menu';
 import { NoAccessPage } from '@/app/NoAccessPage';
 import { meQueryOptions } from '@/lib/auth';
 
-/**
- * Bọc nội dung route. Thiếu Permission → trang "không có quyền truy cập" và KHÔNG render children, nên các query dữ
- * liệu bên trong không chạy (không gọi API).
- */
+/** Bọc nội dung route; thiếu Permission → trang "không có quyền" và KHÔNG render children (query bên trong không chạy). */
 export function RequirePermission({
   permissions,
   children,

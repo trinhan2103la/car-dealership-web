@@ -8,10 +8,7 @@ import { Button } from '@car-dealership/ui/components/button';
 /** Sau bao lâu thì coi dịch vụ là không khả dụng (Req 24.11). BFF/Core trên free tier có thể ngủ tới ~60 s. */
 export const COLD_START_LIMIT_MS = 60_000;
 
-/**
- * Nội dung của `loading.tsx`: báo đang tải (có thể chậm do dịch vụ vừa thức dậy). Quá {@link COLD_START_LIMIT_MS} thì
- * hiện "Dịch vụ tạm thời không khả dụng" kèm "Thử lại" (Req 24.12).
- */
+/** Nội dung của `loading.tsx`; quá {@link COLD_START_LIMIT_MS} thì hiện "Dịch vụ tạm thời không khả dụng" kèm "Thử lại" (Req 24.12). */
 export function ColdStartGate({ limitMs = COLD_START_LIMIT_MS }: { limitMs?: number }) {
   const router = useRouter();
   const [expired, setExpired] = useState(false);

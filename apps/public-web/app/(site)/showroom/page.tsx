@@ -13,9 +13,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Req 4: Showroom Active (BFF đã lọc). Trang tĩnh (ISR 60 s + tag `showrooms`): HTML chứa toàn bộ danh sách, lọc tỉnh/thành
- * (`?province=`) chạy ở trình duyệt nên bấm lọc không tải lại trang. Trạng thái mở cửa tính ở client theo giờ hiện tại.
- * Nút Lead (Req 4.7) chờ P6 nên chưa hiển thị.
+ * Req 4: Showroom Active. Trang tĩnh (ISR 60 s + tag `showrooms`); lọc tỉnh/thành (`?province=`) và trạng thái mở cửa chạy ở client.
+ * Nút Lead (Req 4.7) chờ P6.
  */
 export default async function ShowroomPage() {
   // Req 4.1: sắp theo tỉnh/thành rồi theo tên A→Z (BFF chỉ sắp theo tên).

@@ -9,10 +9,7 @@ export function showroomHref(province: string | undefined): string {
   return province ? `/showroom?${new URLSearchParams({ province }).toString()}` : '/showroom';
 }
 
-/**
- * Lọc theo tỉnh/thành. Trạng thái nằm trên URL `?province=`; mỗi chip là `<a href>` thật (không JS vẫn dùng được),
- * có JS thì chỉ đổi URL tại chỗ, danh sách lọc ngay ở trình duyệt mà không tải lại trang.
- */
+/** Lọc theo tỉnh/thành qua `?province=`; mỗi chip là `<a href>` thật, có JS thì lọc ngay ở trình duyệt không tải lại trang. */
 export function ProvinceFilter({ provinces, selected }: { provinces: readonly string[]; selected: string | undefined }) {
   return (
     <nav aria-label="Lọc theo tỉnh/thành">

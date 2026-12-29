@@ -48,8 +48,8 @@ export async function fetchDashboard(
 }
 
 /**
- * Dashboard theo bo loc dang ap dung. Doi bo loc thi giu du lieu cu den khi co du lieu moi (khong nhay ve 0).
- * Khong tu retry: loi hoac qua han hien trang thai loi voi nut "Thu lai" (UI chi hien gia tri khi `isError` = false).
+ * Dashboard theo bộ lọc đang áp dụng; đổi bộ lọc thì giữ dữ liệu cũ đến khi có dữ liệu mới.
+ * Không tự retry: lỗi hoặc quá hạn hiện trạng thái lỗi với nút "Thử lại".
  */
 export function useDashboard(filters: DashboardFilterState, options: { enabled?: boolean } = {}) {
   return useQuery({

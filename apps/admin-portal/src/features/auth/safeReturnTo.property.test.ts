@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { safeReturnTo } from './safeReturnTo';
 
 /**
- * Property 32 (task 6.5, Req 26.9, 26.10): đường dẫn quay lại sau đăng nhập chỉ giữ path NỘI BỘ; mọi thứ khác về "/".
- * Oracle độc lập: dựng URL bằng trình phân tích URL của runtime trên một origin giả rồi kiểm origin còn nguyên, cộng các
- * luật riêng (không "\", không ký tự điều khiển, không trang /login).
+ * Property 32 (Req 26.9, 26.10): returnTo chỉ giữ path NỘI BỘ, còn lại về "/".
+ * Oracle độc lập: dựng URL trên origin giả rồi kiểm origin còn nguyên, cộng luật riêng (không "\", không ký tự điều khiển, không /login).
  */
 const ORIGIN = 'https://admin.example.test';
 
