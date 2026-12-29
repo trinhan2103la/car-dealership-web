@@ -16,7 +16,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Trang riêng tư đổi tên (P7): giữ đường cũ chuyển vĩnh viễn để liên kết đã chia sẻ không chết.
+  // Header bảo mật (Req 21.1): chỉ cho chính site nhúng trang (frame-ancestors 'self'), chặn đoán MIME,
+  // Referrer không lộ đường dẫn khi sang origin khác. HSTS do Vercel đặt sẵn trên domain HTTPS.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ];
+  },  // Trang riêng tư đổi tên (P7): giữ đường cũ chuyển vĩnh viễn để liên kết đã chia sẻ không chết.
   async redirects() {
     return [{ source: '/chinh-sach-bao-mat', destination: '/chinh-sach-quyen-rieng-tu', permanent: true }];
   },
