@@ -23,6 +23,7 @@ import { applyFieldErrors } from '@/lib/form/applyFieldErrors';
 import type { Paged } from '@/lib/api/hooks';
 import { createUserSchema, editRolesSchema, type CreateUserValues } from './userSchema';
 import { ROLES, ROLE_LABELS, type AdminUser } from './types';
+import { Spinner } from '@/components/feedback/loading';
 
 interface ShowroomOption {
   id: string;
@@ -157,7 +158,7 @@ export function UserFormDialog({
                         {s.name}
                       </label>
                     ))}
-                    {showrooms.isPending && <span className="text-sm text-muted-foreground">Đang tải…</span>}
+                    {showrooms.isPending && (<span className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Đang tải showroom</span>)}
                   </fieldset>
                   <FormMessage />
                 </FormItem>

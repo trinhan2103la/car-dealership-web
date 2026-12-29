@@ -33,3 +33,16 @@ body {
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
+/* Skeleton: nền xám nhạt có dải sáng chạy ngang. Tắt chuyển động khi người dùng chọn giảm chuyển động. */
+.skeleton {
+  background: linear-gradient(90deg, #e9eef5 0%, #f5f7fb 40%, #e9eef5 80%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

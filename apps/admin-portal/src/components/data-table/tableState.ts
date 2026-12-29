@@ -116,6 +116,7 @@ export type TableAction =
   | { type: 'q'; q: string }
   | { type: 'sort'; sort: TableState['sort'] }
   | { type: 'filter'; key: string; value: string | undefined }
+  | { type: 'filters'; values: Record<string, string | undefined> }
   | { type: 'reset' };
 
 /** Mọi thay đổi trừ đổi trang đều về trang 1 (Req 26.1). */
@@ -132,10 +133,14 @@ export function reduceTableState(state: TableState, action: TableAction, cfg: Ta
       return { ...state, q: action.q.trim().slice(0, MAX_QUERY_LENGTH), page: 1 };
     case 'sort':
       return { ...state, sort: action.sort, page: 1 };
-    case 'filter': {
+    case 'filter':
+    case 'filters': {
       const filters = { ...state.filters };
-      if (action.value === undefined || action.value === '') delete filters[action.key];
-      else filters[action.key] = action.value;
+      const values = action.type === 'filter' ? { [action.key]: action.value } : action.values;
+      for (const [key, value] of Object.entries(values)) {
+        if (value === undefined || value === '') delete filters[key];
+        else filters[key] = value;
+      }
       return parseTableState({ ...serializeTableState({ ...state, filters }, cfg), page: 1 }, cfg);
     }
     case 'reset':

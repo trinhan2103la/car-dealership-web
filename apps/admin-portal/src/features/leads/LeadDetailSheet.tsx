@@ -16,6 +16,7 @@ import { StatusBadge } from '../catalog/StatusBadge';
 import { LeadNoteForm, LeadTransitionActions } from './actions/LeadActions';
 import { useLeadLookups } from './lookups';
 import { formatVnTime, STATUS_LABEL, TYPE_LABEL, useCanManageLeads, type LeadDetail, type LeadHistory } from './types';
+import { FormSkeleton, Skeleton } from '@/components/feedback/loading';
 export const leadDetailQuery = (id: string) => ({
   queryKey: ['leads', 'detail', id] as const,
   queryFn: ({ signal }: { signal?: AbortSignal }) => api.get<LeadDetail>(`/api/admin/leads/${id}`, signal),
@@ -140,7 +141,7 @@ export function LeadDetailSheet({
           <SheetTitle className="flex items-center gap-2 font-mono">
             {lead?.referenceCode ?? 'Chi tiết lead'} {lead ? <StatusBadge status={lead.status} /> : null}
           </SheetTitle>
-          <SheetDescription>{lead ? `${TYPE_LABEL[lead.type]} · ${formatVnTime(lead.creationTime)}` : 'Đang tải…'}</SheetDescription>
+          <SheetDescription>{lead ? `${TYPE_LABEL[lead.type]} · ${formatVnTime(lead.creationTime)}` : <Skeleton className="inline-block h-3.5 w-40 align-middle" />}</SheetDescription>
         </SheetHeader>
         <div className="px-4">
           {detail.error ? (
@@ -152,7 +153,7 @@ export function LeadDetailSheet({
           ) : lead ? (
             <LeadDetailBody lead={lead} onSelect={onSelect} onReload={() => void detail.refetch()} />
           ) : (
-            <p className="text-sm text-muted-foreground">Đang tải…</p>
+            <FormSkeleton fields={5} />
           )}
         </div>
         <SheetFooter>

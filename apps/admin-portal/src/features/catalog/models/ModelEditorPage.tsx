@@ -19,6 +19,7 @@ import { StatusBadge } from '../StatusBadge';
 import type { Brand, CarModel, PublishCheck } from '../types';
 import { VariantsPanel } from '../variants/VariantsPanel';
 import { ModelForm } from './ModelForm';
+import { FormSkeleton } from '@/components/feedback/loading';
 
 export function carModelQuery(id: string) {
   return {
@@ -116,7 +117,7 @@ export function ModelEditorPage({ id }: { id: string }) {
           {errorMessage(model.error)}
         </p>
       ) : !isNew && !data ? (
-        <p className="text-muted-foreground">Đang tải…</p>
+        <FormSkeleton fields={6} />
       ) : (
         <div
           className={cn(

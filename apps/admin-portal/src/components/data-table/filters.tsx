@@ -1,10 +1,11 @@
 import { Input } from '@car-dealership/ui/components/input';
+import { DateRangePicker } from '@car-dealership/ui/custom/date-range-picker';
 import { Label } from '@car-dealership/ui/components/label';
 import { useEffect, useState } from 'react';
-import { NativeSelect } from '@/components/ui/native-select';
+import { SelectMenu } from '@car-dealership/ui/custom/select-menu';
 import type { FilterDef, TableAction, TableState } from './tableState';
 
-/** Thanh bộ lọc: select, hai biên ngày (Asia/Ho_Chi_Minh), checkbox. Các bộ lọc kết hợp AND ở server. */
+/** Thanh bộ lọc: select, khoảng ngày, ô tìm, checkbox; các bộ lọc kết hợp AND ở server. */
 export function FilterBar({
   filters,
   state,
@@ -22,18 +23,17 @@ export function FilterBar({
           return (
             <div key={f.key} className="flex flex-col">
               <Label htmlFor={id} className="sr-only">{f.label}</Label>
-              <NativeSelect
+              <SelectMenu
                 id={id}
+                aria-label={f.label}
+                className="min-w-44"
+                emptyOption
+                placeholder={`Tất cả ${f.label.toLowerCase()}`}
+                options={f.options}
                 value={state.filters[f.key] ?? ''}
-                onChange={(e) => dispatch({ type: 'filter', key: f.key, value: e.target.value || undefined })}
-              >
-                <option value="">{`Tất cả ${f.label.toLowerCase()}`}</option>
-                {f.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </NativeSelect>
+                onValueChange={(v) => dispatch({ type: 'filter', key: f.key, value: v || undefined })}
+              />
+
             </div>
           );
         }
@@ -58,29 +58,16 @@ export function FilterBar({
         const from = `${f.key}From`;
         const to = `${f.key}To`;
         return (
-          <fieldset key={f.key} className="flex items-end gap-2">
-            <legend className="sr-only">{f.label}</legend>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`filter-${from}`}>{f.label} từ</Label>
-              <Input
-                id={`filter-${from}`}
-                type="date"
-                value={state.filters[from] ?? ''}
-                max={state.filters[to]}
-                onChange={(e) => dispatch({ type: 'filter', key: from, value: e.target.value || undefined })}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={`filter-${to}`}>{f.label} đến</Label>
-              <Input
-                id={`filter-${to}`}
-                type="date"
-                value={state.filters[to] ?? ''}
-                min={state.filters[from]}
-                onChange={(e) => dispatch({ type: 'filter', key: to, value: e.target.value || undefined })}
-              />
-            </div>
-          </fieldset>
+          <DateRangePicker
+            key={f.key}
+            id={`filter-${f.key}`}
+            aria-label={f.label}
+            placeholder={`${f.label}: dd/mm/yyyy → dd/mm/yyyy`}
+            className="w-64"
+            value={state.filters[from] ? { from: state.filters[from]!, to: state.filters[to] ?? state.filters[from]! } : null}
+            onApply={(r) => dispatch({ type: 'filters', values: { [from]: r.from, [to]: r.to } })}
+            onClear={() => dispatch({ type: 'filters', values: { [from]: undefined, [to]: undefined } })}
+          />
         );
       })}
     </>
@@ -97,9 +84,9 @@ function TextFilter({ id, label, value, onCommit }: { id: string; label: string;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, value]);
   return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={text} maxLength={100} onChange={(e) => setText(e.target.value)} className="w-56" />
+    <div className="flex flex-col">
+      <Label htmlFor={id} className="sr-only">{label}</Label>
+      <Input id={id} value={text} placeholder={label} maxLength={100} onChange={(e) => setText(e.target.value)} className="h-[38px] w-56 rounded-lg bg-card" />
     </div>
   );
 }

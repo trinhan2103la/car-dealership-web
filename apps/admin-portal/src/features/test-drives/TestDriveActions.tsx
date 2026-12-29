@@ -105,6 +105,8 @@ export function ConfirmTestDriveDialog({
               id={`${id}-slot`}
               name="confirmedSlotAt"
               type="datetime-local"
+              // Bấm vào bất kỳ đâu trong ô cũng mở lịch, không chỉ icon.
+              onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* trình duyệt không cho mở */ } }}
               className="h-9 rounded-md border bg-background px-3 text-sm tabular-nums"
               value={slot}
               onChange={(e) => setSlot(e.target.value)}

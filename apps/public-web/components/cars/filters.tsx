@@ -1,4 +1,5 @@
 'use client';
+import { SelectMenu } from '@car-dealership/ui/custom/select-menu';
 
 import { useRef, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
@@ -232,18 +233,15 @@ export function SortSelect({ state }: { state: FilterState }) {
       <label htmlFor="car-sort" className="hidden text-sm whitespace-nowrap text-muted-foreground sm:block">
         Sắp xếp
       </label>
-      <select
+      <SelectMenu
         id="car-sort"
+        aria-label="Sắp xếp"
+        className="h-11 min-w-44 bg-background"
+        searchable={false}
+        options={SORT_KEYS.map((key) => ({ value: key, label: SORT_LABELS[key] }))}
         value={state.sort}
-        onChange={(e) => apply({ sort: e.currentTarget.value as SortKey })}
-        className={`${input} h-11 min-w-40`}
-      >
-        {SORT_KEYS.map((key) => (
-          <option key={key} value={key}>
-            {SORT_LABELS[key]}
-          </option>
-        ))}
-      </select>
+        onValueChange={(v) => apply({ sort: v as SortKey })}
+      />
     </div>
   );
 }

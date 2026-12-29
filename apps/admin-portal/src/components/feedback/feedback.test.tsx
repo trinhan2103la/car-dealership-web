@@ -5,7 +5,7 @@ import { ApiError } from '@/lib/api-error';
 import { applyFieldErrors, normalizeFieldKey } from '@/lib/form/applyFieldErrors';
 import { ConfirmDialog } from './ConfirmDialog';
 import { SubmitButton } from './SubmitButton';
-import { SUCCESS_TOAST_MS } from './toast';
+import { ERROR_TOAST_MS, SUCCESS_TOAST_MS } from './toast';
 
 const dialog = (over: Partial<Parameters<typeof ConfirmDialog>[0]> = {}) => {
   const onConfirm = vi.fn();
@@ -51,6 +51,10 @@ describe('SubmitButton', () => {
 describe('toast', () => {
   it('toast thành công tồn tại ít nhất 3 giây', () => {
     expect(SUCCESS_TOAST_MS).toBeGreaterThanOrEqual(3000);
+  });
+  it('toast lỗi cũng tự đóng, nhưng ở lâu hơn toast thành công', () => {
+    expect(Number.isFinite(ERROR_TOAST_MS)).toBe(true);
+    expect(ERROR_TOAST_MS).toBeGreaterThan(SUCCESS_TOAST_MS);
   });
 });
 

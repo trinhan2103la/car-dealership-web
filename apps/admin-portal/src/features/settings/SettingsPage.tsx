@@ -24,6 +24,7 @@ import { ApiError } from '@/lib/api-error';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/problem';
 import { applyFieldErrors } from '@/lib/form/applyFieldErrors';
+import { FormSkeleton } from '@/components/feedback/loading';
 import {
   SETTINGS_LIMITS,
   settingsSchema,
@@ -155,7 +156,7 @@ export function SettingsPage() {
         {errorMessage(query.error)}
       </p>
     );
-  if (!query.data) return <p className="text-muted-foreground">Đang tải…</p>;
+  if (!query.data) return <FormSkeleton fields={6} />;
 
   const dirty = form.formState.isDirty;
   const invalid = Object.keys(form.formState.errors).length;

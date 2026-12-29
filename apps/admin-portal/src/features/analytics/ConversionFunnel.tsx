@@ -7,7 +7,7 @@ export interface FunnelStep {
   value: number;
 }
 
-/** Phieu chuyen doi: Visit -> Car_Detail_View -> Lead -> Test_Drive. Chieu rong thanh theo ty le so voi buoc dau. */
+/** Phễu chuyển đổi; độ rộng thanh theo tỷ lệ so với bước đầu. */
 export function ConversionFunnel({ steps, demo }: { steps: readonly FunnelStep[]; demo?: boolean }) {
   const max = Math.max(...steps.map((s) => s.value), 0);
   return (
@@ -17,7 +17,7 @@ export function ConversionFunnel({ steps, demo }: { steps: readonly FunnelStep[]
           <h2 id="an-funnel-title" className="text-base font-bold">Phễu chuyển đổi</h2>
           {demo && <DemoBadge />}
         </div>
-        <p className="text-xs text-muted-foreground">Từ truy cập đến Lead</p>
+        <p className="text-xs text-muted-foreground">Từ lượt truy cập đến khách hàng tiềm năng</p>
       </div>
       <ol className="grid gap-2">
         {steps.map((s) => {

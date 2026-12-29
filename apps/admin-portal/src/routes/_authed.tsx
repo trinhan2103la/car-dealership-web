@@ -1,4 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { PageError } from '@/components/feedback/PageError';
+import { PageLoader } from '@/components/feedback/loading';
 import { AuthedLayout } from '@/features/auth/AuthedLayout';
 import { ApiError } from '@/lib/api';
 import { meQueryOptions } from '@/lib/auth';
@@ -20,4 +22,9 @@ export const Route = createFileRoute('/_authed')({
     }
   },
   component: AuthedLayout,
+  // Hiện màn chờ ngay khi kiểm phiên (BFF có thể đang khởi động lại); lỗi mạng thì có nút thử lại.
+  pendingComponent: () => <PageLoader />,
+  pendingMs: 0,
+  pendingMinMs: 300,
+  errorComponent: PageError,
 });

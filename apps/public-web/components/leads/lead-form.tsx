@@ -1,4 +1,5 @@
 'use client';
+import { SelectMenu } from '@car-dealership/ui/custom/select-menu';
 import Link from 'next/link';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2 } from 'lucide-react';
@@ -254,41 +255,29 @@ export function LeadForm({
             'carModelId',
             kind === 'test-drive' ? required('Mẫu xe') : 'Mẫu xe quan tâm',
             (p) => (
-              <select
+              <SelectMenu
                 {...p}
-                className={inputClass}
+                className="h-10 rounded-md bg-background"
+                emptyOption
+                placeholder={kind === 'test-drive' ? 'Chọn mẫu xe' : 'Chưa xác định (tư vấn chung)'}
+                options={cars.map((c) => ({ value: c.id, label: c.name }))}
                 value={values.carModelId}
-                onChange={(e) => set('carModelId', e.target.value)}
-              >
-                <option value="">
-                  {kind === 'test-drive'
-                    ? 'Chọn mẫu xe'
-                    : 'Chưa xác định (tư vấn chung)'}
-                </option>
-                {cars.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => set('carModelId', v)}
+              />
             ),
           )
         : null}
       {kind !== 'consultation'
         ? field('showroomId', required('Showroom'), (p) => (
-            <select
+            <SelectMenu
               {...p}
-              className={inputClass}
+              className="h-10 rounded-md bg-background"
+              emptyOption
+              placeholder="Chọn showroom"
+              options={showrooms.map((s) => ({ value: s.id, label: s.name }))}
               value={values.showroomId}
-              onChange={(e) => set('showroomId', e.target.value)}
-            >
-              <option value="">Chọn showroom</option>
-              {showrooms.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => set('showroomId', v)}
+            />
           ))
         : null}
       {kind === 'test-drive'
@@ -299,6 +288,8 @@ export function LeadForm({
               <input
                 {...p}
                 type="datetime-local"
+                // Bấm vào bất kỳ đâu trong ô cũng mở lịch, không chỉ icon.
+                onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* trình duyệt không cho mở */ } }}
                 className={inputClass}
                 value={values.preferredAt}
                 onChange={(e) => set('preferredAt', e.target.value)}

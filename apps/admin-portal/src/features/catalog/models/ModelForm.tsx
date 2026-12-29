@@ -18,7 +18,7 @@ import { ConflictPanel } from '@/components/feedback/ConflictPanel';
 import { SubmitButton } from '@/components/feedback/SubmitButton';
 import { notifySuccess } from '@/components/feedback/toast';
 import { useUnsavedGuard } from '@/components/feedback/useUnsavedGuard';
-import { NativeSelect } from '@/components/ui/native-select';
+import { SelectMenu } from '@car-dealership/ui/custom/select-menu';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError } from '@/lib/api-error';
@@ -157,18 +157,17 @@ export function ModelForm({
                     Hãng xe <Req />
                   </FormLabel>
                   <FormControl>
-                    <NativeSelect
-                      {...field}
+                    <SelectMenu
                       disabled={!!model}
                       className="h-[42px] w-full"
-                    >
-                      <option value="">Chọn hãng…</option>
-                      {brands.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </NativeSelect>
+                      placeholder="Chọn hãng…"
+                      options={brands.map((b) => ({ value: b.id, label: b.name }))}
+                      value={field.value ?? ''}
+                      onValueChange={(v) => {
+                        field.onChange(v);
+                        field.onBlur();
+                      }}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

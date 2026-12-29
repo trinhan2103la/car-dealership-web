@@ -4,7 +4,7 @@ import { ActiveChips, buildChips } from '@/components/cars/active-chips';
 import { FilterPanel, SortSelect } from '@/components/cars/filters';
 import { EmptyState, ErrorState, PageOutOfRange } from '@/components/cars/list-states';
 import { Pagination, pageWindow } from '@/components/cars/pagination';
-import { parseFilters } from '@/lib/filters-url';
+import { parseFilters, SORT_LABELS } from '@/lib/filters-url';
 
 // Đổi bộ lọc dùng History API (Next đồng bộ useSearchParams, không render lại ở server).
 const replace = vi.spyOn(window.history, 'replaceState');
@@ -116,7 +116,8 @@ describe('FilterPanel / SortSelect: đổi bộ lọc cập nhật URL và về 
 
   it('đổi sắp xếp → URL có sort', () => {
     render(<SortSelect state={parseFilters({ page: '2' })} />);
-    fireEvent.change(screen.getByLabelText('Sắp xếp'), { target: { value: 'price_asc' } });
+    fireEvent.click(screen.getByRole('combobox', { name: 'Sắp xếp' }));
+    fireEvent.click(screen.getByRole('option', { name: SORT_LABELS.price_asc }));
     expect(replace).toHaveBeenCalledWith(null, '', '/xe?sort=price_asc');
   });
 });

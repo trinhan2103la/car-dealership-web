@@ -53,9 +53,10 @@ describe('DataTable', () => {
   it('đổi pageSize → về trang 1; chỉ có các lựa chọn cấu hình', async () => {
     render(<Harness config={{ ...cfg, pageSizeOptions: [10, 20, 50], defaultPageSize: 20 }} />);
     await userEvent.click(screen.getByRole('button', { name: 'Sau' }));
-    await userEvent.selectOptions(screen.getByLabelText('Số dòng'), '50');
-    expect(screen.getByText('Trang 1 / 2')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('combobox', { name: 'Số dòng' }));
     expect(screen.queryByRole('option', { name: '100' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('option', { name: '50' }));
+    expect(screen.getByText('Trang 1 / 2')).toBeInTheDocument();
   });
 
   it('tìm kiếm có debounce rồi về trang 1', () => {
@@ -86,10 +87,24 @@ describe('DataTable', () => {
   it('bộ lọc select và khoảng ngày phát hành động filter', async () => {
     const spy = vi.fn();
     render(<Harness onAction={spy} />);
-    await userEvent.selectOptions(screen.getByLabelText('Trạng thái'), 'Active');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Trạng thái' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Hoạt động' }));
     expect(spy).toHaveBeenLastCalledWith({ type: 'filter', key: 'status', value: 'Active' });
-    fireEvent.change(screen.getByLabelText('Ngày tạo từ'), { target: { value: '2026-01-01' } });
-    expect(spy).toHaveBeenLastCalledWith({ type: 'filter', key: 'createdFrom', value: '2026-01-01' });
+    // Một ô khoảng ngày: bấm vào ô mở lịch, gõ Từ/Đến rồi Áp dụng.
+    await userEvent.click(screen.getByRole('button', { name: /^Ngày tạo: chưa chọn/ }));
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '01/01/2026' } });
+    fireEvent.blur(screen.getByLabelText('Từ ngày'));
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '05/01/2026' } });
+    fireEvent.blur(screen.getByLabelText('Đến ngày'));
+    await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    expect(spy).toHaveBeenLastCalledWith({ type: 'filters', values: { createdFrom: '2026-01-01', createdTo: '2026-01-05' } });
+    // Bấm cùng một ngày hai lần là lọc riêng ngày đó.
+    await userEvent.click(screen.getByRole('button', { name: /^Ngày tạo: 01\/01\/2026 → 05\/01\/2026/ }));
+    await userEvent.click(screen.getAllByRole('button', { name: /^15\// })[0]!);
+    await userEvent.click(screen.getAllByRole('button', { name: /^15\// })[0]!);
+    await userEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    const single = spy.mock.calls.at(-1)![0].values;
+    expect(single.createdFrom).toBe(single.createdTo);
   });
 
   it('hiện lỗi kèm nút thử lại', async () => {

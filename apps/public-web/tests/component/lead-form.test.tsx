@@ -93,8 +93,10 @@ describe('TestDriveForm / ShowroomContactForm', () => {
     const fetchImpl = ok();
     render(<TestDriveForm cars={CARS} showrooms={SHOWROOMS} now={NOW} fetchImpl={fetchImpl} />);
     fillBasics();
-    fireEvent.change(screen.getByLabelText(/Mẫu xe/), { target: { value: 'car-1' } });
-    fireEvent.change(screen.getByLabelText(/Showroom/), { target: { value: 'sr-1' } });
+    fireEvent.click(screen.getByRole('combobox', { name: /Mẫu xe/ }));
+    fireEvent.click(screen.getByRole('option', { name: 'Toyota Vios' }));
+    fireEvent.click(screen.getByRole('combobox', { name: /Showroom/ }));
+    fireEvent.click(screen.getByRole('option', { name: 'Showroom Quận 7' }));
     expect(screen.getByText(/Giờ mở cửa: T2 08:00–17:30/)).toBeInTheDocument();
     type(/Thời điểm mong muốn/, '2026-12-02T09:00');
     submit();

@@ -17,8 +17,9 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { NativeSelect } from '@/components/ui/native-select';
+import { SelectMenu } from '@car-dealership/ui/custom/select-menu';
 import { errorMessage } from '@/lib/api/problem';
+import { LoadingStatus, SkeletonRows } from '@/components/feedback/loading';
 import { FilterBar } from './filters';
 import {
   DEFAULT_PAGE_SIZES,
@@ -140,6 +141,7 @@ export function DataTable<T>({
         </div>
       ) : (
         <div className="min-w-0 overflow-x-auto" aria-busy={isLoading || undefined}>
+          {isLoading && <LoadingStatus />}
           <Table className="text-sm">
             <caption className="sr-only">{caption}</caption>
             <TableHeader>
@@ -178,13 +180,9 @@ export function DataTable<T>({
                 </TableRow>
               ))}
             </TableHeader>
-            <TableBody>
+            <TableBody aria-busy={isLoading || undefined}>
               {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                    Đang tải…
-                  </TableCell>
-                </TableRow>
+                <SkeletonRows columns={columns.length} rows={Math.min(state.pageSize, 8)} />
               ) : table.getRowModel().rows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
@@ -212,18 +210,16 @@ export function DataTable<T>({
         </span>
         <div className="flex items-center gap-3">
           <Label htmlFor="table-page-size" className="font-normal">Số dòng</Label>
-          <NativeSelect
+          <SelectMenu
             id="table-page-size"
-            className="h-8"
-            value={state.pageSize}
-            onChange={(e) => dispatch({ type: 'pageSize', pageSize: Number(e.target.value) })}
-          >
-            {sizes.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </NativeSelect>
+            aria-label="Số dòng"
+            className="h-8 w-20"
+            contentClassName="min-w-20"
+            searchable={false}
+            options={sizes.map((s) => ({ value: String(s), label: String(s) }))}
+            value={String(state.pageSize)}
+            onValueChange={(v) => dispatch({ type: 'pageSize', pageSize: Number(v) })}
+          />
           <Button
             variant="outline"
             size="icon"

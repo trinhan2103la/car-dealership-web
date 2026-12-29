@@ -46,7 +46,8 @@ describe('ModelForm', () => {
   it('tạo mới thành công gọi onCreated với id mới', async () => {
     vi.mocked(api.post).mockResolvedValue({ id: 'new-id' });
     const { onCreated } = renderForm();
-    await userEvent.selectOptions(screen.getByLabelText(/^Hãng xe/), 'b1');
+    await userEvent.click(screen.getByRole('combobox', { name: /^Hãng xe/ }));
+    await userEvent.click(screen.getByRole('option', { name: 'Toyota' }));
     await userEvent.type(screen.getByLabelText(/^Tên mẫu xe/), 'Camry');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));

@@ -4,7 +4,7 @@ import * as React from 'react';
 import * as RechartsPrimitive from 'recharts';
 import { cn } from '../lib/utils';
 
-/** Cau hinh mau/nhan cho tung series; mau duoc dat thanh bien CSS `--color-<key>` (theo shadcn/ui Chart). */
+/** Màu và nhãn từng series; màu thành biến CSS `--color-<key>` (theo shadcn/ui Chart). */
 export type ChartConfig = Record<string, { label: string; color: string }>;
 
 function ChartContainer({
@@ -42,7 +42,7 @@ const ChartTooltip = RechartsPrimitive.Tooltip;
 const ChartLegend = RechartsPrimitive.Legend;
 
 // Re-export de app khong phai khai bao recharts rieng (pnpm khong cho import goi khong khai bao).
-const { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } = RechartsPrimitive;
+const { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, XAxis, YAxis } = RechartsPrimitive;
 
 export {
   ChartContainer,
@@ -50,7 +50,10 @@ export {
   ChartLegend,
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
   XAxis,

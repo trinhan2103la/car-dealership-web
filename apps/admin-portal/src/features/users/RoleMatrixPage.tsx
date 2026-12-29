@@ -9,6 +9,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import { api } from '@/lib/api/client';
+import { SkeletonRows } from '@/components/feedback/loading';
 import { errorMessage } from '@/lib/api/problem';
 
 interface Matrix {
@@ -67,14 +68,7 @@ export function RoleMatrixPage() {
           </TableHeader>
           <TableBody>
             {!matrix ? (
-              <TableRow>
-                <TableCell
-                  colSpan={5}
-                  className="h-20 text-center text-muted-foreground"
-                >
-                  Đang tải…
-                </TableCell>
-              </TableRow>
+              <SkeletonRows columns={5} rows={4} />
             ) : (
               matrix.permissions.map((p) => (
                 <TableRow key={p} className="hover:bg-slate-50">

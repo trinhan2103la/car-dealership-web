@@ -105,17 +105,28 @@ describe('dates', () => {
   });
 });
 
+/** Mở bộ chọn khoảng ngày. */
+const openRange = () => fireEvent.click(screen.getByRole('button', { name: /^Khoảng thời gian:/ }));
+/** Gõ ngày dd/mm/yyyy vào ô Từ/Đến của bộ chọn rồi rời ô. */
+function typeDate(label: 'Từ ngày' | 'Đến ngày', dmy: string) {
+  const input = screen.getByLabelText(label);
+  fireEvent.change(input, { target: { value: dmy } });
+  fireEvent.blur(input);
+}
+
 describe('AnalyticsPage: bo loc', () => {
   it('mac dinh 30 ngay den het hom nay, theo ngay, gui dung query', async () => {
     renderPage();
     await screen.findAllByText('1.200');
     expect(dashboardCalls()).toEqual([dashboardPath({ preset: 30, from: '2026-12-01', to: TODAY, granularity: 'Day', showroomId: '', carModelId: '' })]);
     expect(dashboardCalls()[0]).toBe('/api/admin/analytics/dashboard?from=2026-12-01&to=2026-12-30&granularity=Day');
-    expect(screen.getByTestId('applied-range')).toHaveTextContent('01/12/2026 - 30/12/2026');
-    expect(screen.getByRole('button', { name: '30 ngày' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Khoảng thời gian:/ })).toHaveTextContent('01/12/2026 → 30/12/2026');
+    expect(screen.queryByLabelText('Độ chi tiết')).not.toBeInTheDocument();
+    openRange();
+    expect(screen.getByRole('button', { name: '30 ngày qua' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('bam preset 7 ngay hoac doi do chi tiet, Showroom, CarModel thi goi lai voi tham so moi', async () => {
+  it('chon nhanh 7 ngay roi doi Showroom, CarModel thi goi lai voi tham so moi', async () => {
     getMock.mockImplementation(async (path: string) => {
       if (path.startsWith('/api/admin/analytics/dashboard')) return DASH as never;
       if (path.startsWith('/api/admin/showrooms')) return { totalCount: 1, items: [{ id: 's1', name: 'Showroom Q1' }] } as never;
@@ -125,47 +136,68 @@ describe('AnalyticsPage: bo loc', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findAllByText('1.200');
-    await user.click(screen.getByRole('button', { name: '7 ngày' }));
+    openRange();
+    await user.click(screen.getByRole('button', { name: '7 ngày qua' }));
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }));
     await waitFor(() => expect(dashboardCalls()).toContain('/api/admin/analytics/dashboard?from=2026-12-24&to=2026-12-30&granularity=Day'));
-    await user.selectOptions(screen.getByLabelText('Độ chi tiết'), 'Week');
-    await screen.findByRole('option', { name: 'Showroom Q1' });
-    await user.selectOptions(screen.getByLabelText('Showroom'), 's1');
-    await screen.findByRole('option', { name: 'Model A' });
-    await user.selectOptions(screen.getByLabelText('Mẫu xe'), 'm1');
+    await user.click(screen.getByRole('combobox', { name: 'Showroom' }));
+    await user.click(await screen.findByRole('option', { name: 'Showroom Q1' }));
+    await user.click(screen.getByRole('combobox', { name: 'Mẫu xe' }));
+    await user.click(await screen.findByRole('option', { name: 'Model A' }));
     await waitFor(() =>
-      expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2026-12-24&to=2026-12-30&granularity=Week&showroomId=s1&carModelId=m1'),
+      expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2026-12-24&to=2026-12-30&granularity=Day&showroomId=s1&carModelId=m1'),
     );
   });
 
+  it('loc rieng mot ngay: bam Hom nay, nhan hien mot ngay, gui from = to', async () => {
+    renderPage();
+    await screen.findAllByText('1.200');
+    openRange();
+    fireEvent.click(screen.getByRole('button', { name: 'Hôm nay' }));
+    expect(screen.getByText('Một ngày: 30/12/2026')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    await waitFor(() => expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2026-12-30&to=2026-12-30&granularity=Day'));
+    expect(screen.getByRole('button', { name: /^Khoảng thời gian:/ })).toHaveTextContent(/^30\/12\/2026$/);
+  });
+
+  it('bam cung mot ngay hai lan tren lich la loc rieng ngay do', async () => {
+    renderPage();
+    await screen.findAllByText('1.200');
+    openRange();
+    fireEvent.click(screen.getByRole('button', { name: '15/12/2026' }));
+    fireEvent.click(screen.getByRole('button', { name: '15/12/2026' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    await waitFor(() => expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2026-12-15&to=2026-12-15&granularity=Day'));
+  });
+
   it.each([
-    ['367 ngay', '2025-12-29', TODAY, /tối đa 366 ngày/],
-    ['start > end', '2026-12-20', '2026-12-10', /trước hoặc bằng ngày kết thúc/],
-    ['end > hom nay', '2026-12-20', '2026-12-31', /không được sau hôm nay/],
+    ['367 ngay', '29/12/2025', '30/12/2026', /tối đa 366 ngày/],
+    ['start > end', '20/12/2026', '10/12/2026', /trước hoặc bằng ngày kết thúc/],
+    ['end > hom nay', '20/12/2026', '31/12/2026', /không được sau hôm nay/],
   ])('khoang tuy chon sai (%s): khong gui request, giu du lieu cu, hien quy tac vi pham', async (_name, from, to, rule) => {
     renderPage();
     await screen.findAllByText('1.200');
-    fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn' }));
-    // Buoc trung gian (chi doi ngay bat dau) co the hop le va duoc gui; chi buoc cuoi cung la sai.
-    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: from } });
     const before = dashboardCalls().length;
-    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: to } });
+    openRange();
+    typeDate('Từ ngày', from);
+    typeDate('Đến ngày', to);
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
     expect(screen.getByRole('alert')).toHaveTextContent(rule);
     expect(dashboardCalls()).toHaveLength(before);
     expect(screen.getAllByText('1.200').length).toBeGreaterThan(0);
   });
 
-  it('khoang tuy chon hop le (dung 366 ngay) duoc gui va xoa thong bao loi', async () => {
+  it('khoang tuy chon hop le (dung 366 ngay) duoc gui, khoang dai tu xem theo tuan', async () => {
     renderPage();
     await screen.findAllByText('1.200');
-    fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn' }));
-    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2025-12-29' } });
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2025-12-30' } });
+    openRange();
+    typeDate('Từ ngày', '30/12/2025');
+    typeDate('Đến ngày', '30/12/2026');
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    await waitFor(() => expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2025-12-30&to=2026-12-30&granularity=Day'));
+    await waitFor(() => expect(dashboardCalls().at(-1)).toBe('/api/admin/analytics/dashboard?from=2025-12-30&to=2026-12-30&granularity=Week'));
   });
 });
-
 describe('AnalyticsPage: the chi so va tooltip', () => {
   it('hien 7 the chi so voi gia tri; Conversion_Rate dung dinh dang phan tram 2 chu so', async () => {
     renderPage();
@@ -181,13 +213,13 @@ describe('AnalyticsPage: the chi so va tooltip', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findAllByText('1.200');
-    const icon = screen.getByRole('button', { name: 'Giải thích chỉ số Conversion_Rate' });
+    const icon = screen.getByRole('button', { name: 'Giải thích chỉ số Tỷ lệ chuyển đổi' });
     expect(icon.tagName).toBe('BUTTON');
     for (let i = 0; i < 30 && document.activeElement !== icon; i++) await user.tab();
     expect(icon).toHaveFocus();
     const tip = await screen.findByRole('tooltip');
-    expect(tip).toHaveTextContent('Conversion_Rate');
-    expect(tip).toHaveTextContent('Tổng Lead ÷ Visit × 100');
+    expect(tip).toHaveTextContent('Tỷ lệ chuyển đổi');
+    expect(tip).toHaveTextContent('Khách hàng tiềm năng ÷ Lượt truy cập × 100');
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
   });
@@ -197,8 +229,8 @@ describe('AnalyticsPage: the chi so va tooltip', () => {
     renderPage();
     await screen.findAllByText('1.200');
     await act(async () => {
-      await user.hover(screen.getByRole('button', { name: 'Giải thích chỉ số Visit' }));
+      await user.hover(screen.getByRole('button', { name: 'Giải thích chỉ số Lượt truy cập' }));
     });
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Visit');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Lượt truy cập');
   });
 });

@@ -1,6 +1,12 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, ExternalLink, LogOut, Menu as MenuIcon, ShieldCheck } from 'lucide-react';
+import {
+  ChevronRight,
+  ExternalLink,
+  LogOut,
+  Menu as MenuIcon,
+  ShieldCheck,
+} from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@car-dealership/ui/components/button';
 import { cn } from '@car-dealership/ui/lib/utils';
@@ -11,10 +17,6 @@ import { menuItemForPath, visibleMenu } from './menu';
 const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
 const COLLAPSE_KEY = 'admin.sideCollapsed';
 
-/**
- * Khung chung của các màn đã đăng nhập: sidebar thu gọn được, topbar có breadcrumb, nội dung tối đa 1480 px; dưới 768 px sidebar thành ngăn kéo.
- * `min-w-0` ở cột nội dung giữ bảng rộng cuộn trong vùng nội dung, không làm cả trang cuộn ngang.
- */
 export function AppLayout({
   email,
   roles = [],
@@ -31,10 +33,15 @@ export function AppLayout({
   children?: ReactNode;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem(COLLAPSE_KEY) === '1',
+  );
   const [drawer, setDrawer] = useState(false);
   useEffect(() => setDrawer(false), [pathname]);
-  useEffect(() => localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'), [collapsed]);
+  useEffect(
+    () => localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'),
+    [collapsed],
+  );
 
   const items = visibleMenu(permissions);
   const current = menuItemForPath(pathname);
@@ -44,7 +51,10 @@ export function AppLayout({
   const newLeads = useQuery({
     queryKey: ['leads', 'new-count'],
     queryFn: ({ signal }) =>
-      api.get<Paged<unknown>>(withQuery('/api/admin/leads', { page: 1, pageSize: 1, status: 'New' }), signal),
+      api.get<Paged<unknown>>(
+        withQuery('/api/admin/leads', { page: 1, pageSize: 1, status: 'New' }),
+        signal,
+      ),
     enabled: hasLeadsBadge,
     staleTime: 60_000,
     retry: false,
@@ -57,20 +67,34 @@ export function AppLayout({
       className="min-h-svh bg-background"
       style={{ '--side': collapsed ? '72px' : '248px' } as React.CSSProperties}
     >
-      {drawer && <div className="fixed inset-0 z-40 bg-slate-900/45 md:hidden" onClick={() => setDrawer(false)} aria-hidden />}
+      {drawer && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/45 md:hidden"
+          onClick={() => setDrawer(false)}
+          aria-hidden
+        />
+      )}
       <aside
         id="side"
         aria-label="Điều hướng quản trị"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col gap-1 overflow-y-auto bg-[var(--navy)] p-2.5 pt-3.5 text-slate-300 transition-transform md:w-[var(--side)] md:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col gap-1 overflow-y-auto bg-(--navy) p-2.5 pt-3.5 text-slate-300 transition-transform md:w-[var(--side)] md:translate-x-0',
           drawer ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <Link to="/" className={cn('flex items-center gap-2.5 px-2 pb-3.5 pt-1.5 font-extrabold text-white', collapsed && 'md:justify-center md:px-0')}>
+        <Link
+          to="/"
+          className={cn(
+            'flex items-center gap-2.5 px-2 pb-3.5 pt-1.5 font-extrabold text-white',
+            collapsed && 'md:justify-center md:px-0',
+          )}
+        >
           <span className="grid size-8 flex-none place-items-center rounded-[9px] bg-primary">
             <CarGlyph />
           </span>
-          <b className={cn('text-base', collapsed && 'md:hidden')}>Dealer Admin</b>
+          <b className={cn('text-base', collapsed && 'md:hidden')}>
+            Dealer Admin
+          </b>
         </Link>
         <nav aria-label="Menu chính" className="flex flex-col gap-0.5">
           {items.map((item) => {
@@ -80,7 +104,12 @@ export function AppLayout({
             return (
               <div key={item.to} className="contents">
                 {showGroup && (
-                  <div className={cn('px-2.5 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-[.08em] text-slate-500', collapsed && 'md:hidden')}>
+                  <div
+                    className={cn(
+                      'px-2.5 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-[.08em] text-slate-500',
+                      collapsed && 'md:hidden',
+                    )}
+                  >
                     {item.group}
                   </div>
                 )}
@@ -94,7 +123,9 @@ export function AppLayout({
                   )}
                 >
                   <Icon className="size-5 flex-none" aria-hidden />
-                  <span className={cn('flex-1', collapsed && 'md:sr-only')}>{item.label}</span>
+                  <span className={cn('flex-1', collapsed && 'md:sr-only')}>
+                    {item.label}
+                  </span>
                   {item.badge === 'newLeads' && newLeadCount > 0 && (
                     <span
                       className={cn(
@@ -112,11 +143,22 @@ export function AppLayout({
           })}
         </nav>
         <div className="flex-1" />
-        <div className={cn('flex items-center gap-2.5 rounded-[10px] bg-white/[.06] p-2.5 text-white', collapsed && 'md:justify-center md:px-0')}>
-          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-blue-500 text-[13px] font-bold">{initials}</span>
+        <div
+          className={cn(
+            'flex items-center gap-2.5 rounded-[10px] bg-white/[.06] p-2.5 text-white',
+            collapsed && 'md:justify-center md:px-0',
+          )}
+        >
+          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-blue-500 text-[13px] font-bold">
+            {initials}
+          </span>
           <span className={cn('min-w-0', collapsed && 'md:hidden')}>
-            <b className="block truncate text-[13px]" title={email}>{email}</b>
-            <small className="block truncate text-xs leading-tight text-slate-400">{roleLabel}</small>
+            <b className="block truncate text-[13px]" title={email}>
+              {email}
+            </b>
+            <small className="block truncate text-xs leading-tight text-slate-400">
+              {roleLabel}
+            </small>
           </span>
         </div>
       </aside>
@@ -129,7 +171,11 @@ export function AppLayout({
             aria-label="Đóng/mở thanh bên"
             aria-controls="side"
             aria-expanded={drawer || !collapsed}
-            onClick={() => (window.matchMedia('(min-width: 768px)').matches ? setCollapsed((c) => !c) : setDrawer((d) => !d))}
+            onClick={() =>
+              window.matchMedia('(min-width: 768px)').matches
+                ? setCollapsed((c) => !c)
+                : setDrawer((d) => !d)
+            }
           >
             <MenuIcon className="size-5" />
           </Button>
@@ -140,7 +186,9 @@ export function AppLayout({
                 <ChevronRight className="hidden size-4 sm:inline" aria-hidden />
               </>
             )}
-            <b className="truncate text-foreground">{current?.label ?? (pathname === '/' ? 'Trang chủ' : 'Quản trị')}</b>
+            <b className="truncate text-foreground">
+              {current?.label ?? (pathname === '/' ? 'Trang chủ' : 'Quản trị')}
+            </b>
           </div>
           <div className="ml-auto flex items-center gap-2.5">
             <span
@@ -148,10 +196,7 @@ export function AppLayout({
               title="Vai trò đang dùng để hiển thị menu và quyền"
             >
               <ShieldCheck className="size-4" aria-hidden />
-              <span>
-                Xem như <b>{roleLabel}</b>
-              </span>
-              <ChevronDown className="size-4 opacity-60" aria-hidden />
+              <b>{roleLabel}</b>
             </span>
             {PUBLIC_SITE && (
               <Button asChild variant="outline" size="sm">
@@ -161,13 +206,23 @@ export function AppLayout({
                 </a>
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={onLogout} disabled={loggingOut} aria-label="Đăng xuất">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onLogout}
+              disabled={loggingOut}
+              aria-label="Đăng xuất"
+            >
               <LogOut className="size-4" aria-hidden />
-              <span className="hidden sm:inline">{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
+              <span className="hidden sm:inline">
+                {loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+              </span>
             </Button>
           </div>
         </header>
-        <main className="grid w-full max-w-[1480px] min-w-0 content-start gap-5 p-4 md:p-6">{children ?? <Outlet />}</main>
+        <main className="grid w-full min-w-0 content-start gap-5 p-4 md:p-6">
+          {children ?? <Outlet />}
+        </main>
       </div>
     </div>
   );
@@ -175,7 +230,13 @@ export function AppLayout({
 
 function CarGlyph() {
   return (
-    <svg viewBox="0 0 24 24" className="size-[18px] fill-none stroke-white stroke-[1.75]" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[18px] fill-none stroke-white stroke-[1.75]"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d="M19 17h2v-4l-2-5H5l-2 5v4h2" />
       <circle cx="7.5" cy="17" r="1.8" />
       <circle cx="16.5" cy="17" r="1.8" />

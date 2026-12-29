@@ -83,13 +83,10 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('AnalyticsPage: nhan va noi dung', () => {
-  it('chi so ban hang luon la "Khong ho tro trong MVP", khong co so', async () => {
+  it('khong hien so ban hang nao (doanh thu, so xe ban, don hang khong ho tro trong MVP)', async () => {
     renderPage();
-    for (const name of ['Doanh thu', 'Số xe bán', 'Sales_Order']) {
-      const card = await screen.findByTestId(`sales-${name}`);
-      expect(card).toHaveTextContent('Không hỗ trợ trong MVP');
-      expect(card.textContent).not.toMatch(/\d/);
-    }
+    await screen.findByTestId('metric-Visit');
+    expect(screen.queryByText(/Doanh thu|Số xe bán|Sales_Order/)).not.toBeInTheDocument();
   });
 
   it('nhan "Du lieu demo" chi tren the va top 10 co Demo_Data, va tren bieu do khi containsDemoData', async () => {
@@ -150,7 +147,7 @@ describe('AnalyticsPage: nhan va noi dung', () => {
     const table = await screen.findByRole('table', { name: /thay thế biểu đồ/ });
     const rows = within(table).getAllByRole('row');
     expect(rows).toHaveLength(3); // header + 2 ky
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Kỳ', 'Visit', 'Unique_Visitor', 'Page_View', 'Car_Detail_View', 'Lead']);
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Kỳ', 'Lượt truy cập', 'Khách truy cập', 'Lượt xem trang', 'Xem chi tiết xe', 'Khách hàng tiềm năng']);
     expect(rows[1]).toHaveTextContent('01/12/2026 - 06/12/2026');
     expect(rows[1]).toHaveTextContent('100');
     expect(rows[2]).toHaveTextContent('Không khả dụng');
@@ -190,7 +187,9 @@ describe('AnalyticsPage: loi, thu lai, 403', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findAllByText('1.200');
-    await user.click(screen.getByRole('button', { name: '7 ngày' }));
+    await user.click(screen.getByRole('button', { name: /^Khoảng thời gian:/ }));
+    await user.click(screen.getByRole('button', { name: '7 ngày qua' }));
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }));
     await screen.findByRole('alert');
     expect(screen.queryByText('1.200')).not.toBeInTheDocument();
     expect(screen.queryByTestId('metric-Visit')).not.toBeInTheDocument();
